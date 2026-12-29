@@ -44,7 +44,8 @@ final class McMartSchema
                 'notified' => 'true',
             ],
             'footer_settings' => ['created_at' => 'updated_at'],
-            'permissions' => ['id' => 'md5(key)::uuid::text'],
+            // a well-formed (version 4 shaped) id from the key: MariaDB's uuid type refuses arbitrary hex
+            'permissions' => ['id' => "(substr(md5(key),1,8)||'-'||substr(md5(key),9,4)||'-4'||substr(md5(key),14,3)||'-8'||substr(md5(key),18,3)||'-'||substr(md5(key),21,12))"],
             'blocked_entries' => ['created_by' => 'blocked_by'],
             'payments' => ['method' => 'payment_method'],
             'customer_otps' => ['otp' => 'otp_code', 'is_used' => '(verified_at is not null)'],

@@ -1,6 +1,6 @@
 name: Import dry run
 
-# Copies the live MC Mart database (read only) into a throw-away MySQL and checks that nothing is lost.
+# Copies the live MC Mart database (read only) into a throw-away MariaDB (the server's kind) and checks that nothing is lost.
 # Logs are public: only table names and OK/MISMATCH are shown, never values or volumes.
 on:
   workflow_dispatch:
@@ -13,15 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
-      mysql:
-        image: mysql:8.0
+      db:
+        image: mariadb:11.4
         env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: dryrun
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: dryrun
         ports: ['3306:3306']
-        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=30
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=30
     env:
-      DB_CONNECTION: mysql
+      DB_CONNECTION: mariadb
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
       DB_DATABASE: dryrun
