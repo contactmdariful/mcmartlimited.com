@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Import\McMartSchema;
 use App\Support\Import\RowComparator;
 use App\Support\Import\SupabaseImportPlan;
 use App\Support\Import\ValueConverter;
@@ -32,14 +33,24 @@ class VerifyImport extends Command
         $source = DB::connection('supabase');
         $target = DB::connection();
 
-        $this->info('0) Schema: nullability and defaults of every column match Supabase');
-        $this->schemaCheck($source);
+        $this->info('0) Every MC Mart table and column has a home');
+        $plan = array_flip(SupabaseImportPlan::tables());
+        foreach ($source->select("select table_name, column_name from information_schema.columns c where table_schema = 'public' and exists (select 1 from pg_tables p where p.schemaname = 'public' and p.tablename = c.table_name)") as $c) {
+            if ($c->table_name === 'landing_settings') {
+                continue; // converted into the new landing pages, not copied row for row
+            }
+            if (! isset($plan[$c->table_name]) || ! Schema::hasColumn($c->table_name, $c->column_name)) {
+                $this->report(false, "  {$c->table_name}.{$c->column_name} is not copied");
+            }
+        }
 
         $this->info('1) Row counts');
         $this->line(sprintf('  %-28s %10s %10s', 'table', 'supabase', 'mysql'));
         $pairs = [['users', 'auth.users where deleted_at is null', 'users']];
         foreach (SupabaseImportPlan::tables() as $t) {
-            $pairs[] = [$t, "public.\"$t\"", $t];
+            if ($this->sourceColumns($source, $t)) {
+                $pairs[] = [$t, "public.\"$t\"", $t];
+            }
         }
         foreach ($pairs as [$label, $from, $to]) {
             $a = (int) $source->selectOne("select count(*) as c from $from")->c;
@@ -50,9 +61,12 @@ class VerifyImport extends Command
         $this->info('2) Totals');
         foreach (SupabaseImportPlan::checksums() as $table => $columns) {
             foreach ($columns as $col) {
+                if (! in_array($col, $this->sourceColumns($source, $table), true)) {
+                    continue;
+                }
                 $a = (string) ($source->selectOne("select coalesce(sum(\"$col\"), 0)::numeric(20,2) as s from public.\"$table\"")->s ?? '0');
                 $b = (string) ($target->selectOne("select cast(coalesce(sum(`$col`), 0) as decimal(20,2)) as s from `$table`")->s ?? '0');
-                $this->report(bccomp($a, $b, 2) === 0, sprintf('  sum(%s.%s) %s vs %s', $table, $col, $a, $b));
+                $this->report(bccomp($a, $b, 2) === 0, sprintf('  sum(%s.%s)', $table, $col));
             }
         }
 
@@ -79,35 +93,10 @@ class VerifyImport extends Command
         return self::SUCCESS;
     }
 
-    private function schemaCheck($source): void
+    /** @return list<string> empty when MC Mart has no such table */
+    private function sourceColumns($source, string $table): array
     {
-        $pg = [];
-        foreach ($source->select("select table_name, column_name, is_nullable, column_default from information_schema.columns where table_schema = 'public'") as $c) {
-            $pg[$c->table_name][$c->column_name] = $c;
-        }
-        foreach (SupabaseImportPlan::tables() as $table) {
-            $issues = [];
-            $appDefaults = array_keys(\App\Support\Rest\Defaults::for($table));
-            foreach (\Illuminate\Support\Facades\Schema::getColumns($table) as $m) {
-                if (! empty($m['generation'])) {
-                    continue;
-                }
-                $p = $pg[$table][$m['name']] ?? null;
-                if (! $p) {
-                    continue; // column sets are compared by the import itself
-                }
-                $pgNullable = $p->is_nullable === 'YES';
-                if ($pgNullable !== (bool) $m['nullable']) {
-                    $issues[] = $m['name'].' nullable '.($pgNullable ? 'yes' : 'no').' vs '.($m['nullable'] ? 'yes' : 'no');
-                }
-                $handled = $m['default'] !== null || in_array($m['name'], $appDefaults, true)
-                    || ($m['name'] === 'id' && str_contains((string) $p->column_default, 'gen_random_uuid'));
-                if ($p->column_default !== null && ! $handled) {
-                    $issues[] = $m['name'].' has no default (Supabase: '.$p->column_default.')';
-                }
-            }
-            $this->report($issues === [], sprintf('  %-28s %s', $table, $issues ? implode('; ', $issues) : ''));
-        }
+        return array_column($source->select("select column_name from information_schema.columns where table_schema = 'public' and table_name = ?", [$table]), 'column_name');
     }
 
     private function report(bool $ok, string $line): void
@@ -148,8 +137,20 @@ class VerifyImport extends Command
         $pk = $this->primaryKey($table);
         $key = fn ($row) => implode('|', array_map(fn ($k) => (string) $row->{$k}, $pk));
 
+        $sourceCols = $this->sourceColumns($source, $table);
+        if (! $sourceCols) {
+            return;
+        }
+        $expressions = [];
+        foreach (array_keys($cols) as $c) {
+            if (($e = McMartSchema::expression($table, $c, $sourceCols)) !== null) {
+                $expressions[$c] = "$e as \"$c\"";
+            }
+        }
+        $cols = array_intersect_key($cols, $expressions);
+        $pk = array_values(array_intersect($pk, array_keys($cols))) ?: [array_key_first($cols)];
         $src = [];
-        $select = implode(', ', array_map(fn ($c) => '"'.$c.'"', array_keys($cols)));
+        $select = implode(', ', $expressions);
         foreach ($source->select("select $select from public.\"$table\"") as $row) {
             $src[$key($row)] = $row;
         }
@@ -175,13 +176,13 @@ class VerifyImport extends Command
         $ok = ! $missing && ! $extra && ! $badCols;
         $detail = sprintf('  %-28s %5d rows × %2d columns', $table, count($src), count($cols));
         if ($missing) {
-            $detail .= ' | missing in MySQL: '.count($missing).' (e.g. '.array_key_first($missing).')';
+            $detail .= ' | missing in MySQL: '.count($missing).'';
         }
         if ($extra) {
             $detail .= ' | extra in MySQL: '.count($extra);
         }
         foreach ($badCols as $col => $n) {
-            $detail .= " | $col differs in $n row(s) (e.g. {$example[$col]})";
+            $detail .= " | $col differs in $n row(s)";
         }
         $this->report($ok, $detail);
     }

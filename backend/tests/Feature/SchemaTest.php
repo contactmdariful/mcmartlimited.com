@@ -16,7 +16,7 @@ class SchemaTest extends TestCase
 
     /** Laravel's own tables, not copied from Supabase. */
     private const INFRA = ['users', 'password_reset_tokens', 'sessions', 'auth_sessions', 'auth_refresh_tokens', 'sequences',
-        'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'migrations', 'meta_event_queue', 'courier_payments', 'coupons', 'customer_wishlist_items', 'customer_addresses', 'return_requests', 'landing_pages', 'landing_page_revisions', 'landing_blocks', 'landing_page_views', 'landing_settings', 'landing_ai_runs', 'order_locks', 'order_notes', 'ad_spend_daily', 'ad_report_settings', 'contact_clicks', 'whatsapp_messages', 'finance_closings', 'ad_purchase_events', 'recovery_messages', 'mail_settings', 'mail_messages', 'offers', 'offer_uses', 'popups', 'popup_stats', 'user_totp', 'login_events', 'suppliers', 'purchase_orders', 'purchase_items', 'supplier_payments', 'redirects', 'coupon_uses'];
+        'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'migrations', 'meta_event_queue', 'courier_payments', 'customer_wishlist_items', 'customer_addresses', 'return_requests', 'landing_pages', 'landing_page_revisions', 'landing_blocks', 'landing_page_views', 'landing_settings', 'landing_ai_runs', 'order_locks', 'order_notes', 'ad_spend_daily', 'ad_report_settings', 'contact_clicks', 'whatsapp_messages', 'finance_closings', 'ad_purchase_events', 'recovery_messages', 'mail_settings', 'mail_messages', 'offers', 'offer_uses', 'popups', 'popup_stats', 'user_totp', 'login_events', 'suppliers', 'purchase_orders', 'purchase_items', 'supplier_payments', 'redirects', 'coupon_uses'];
 
     public function test_every_supabase_table_exists_and_is_in_the_import_plan(): void
     {
@@ -26,7 +26,7 @@ class SchemaTest extends TestCase
         $plan = SupabaseImportPlan::tables();
         sort($plan);
 
-        $this->assertCount(57, $plan);
+        $this->assertCount(94, $plan);
         $this->assertSame($plan, $domain);
         $this->assertSame(count($plan), count(array_unique($plan)));
     }
@@ -45,6 +45,14 @@ class SchemaTest extends TestCase
             }
         }
         $expected = \App\Support\Rest\JsonColumns::MAP;
+        foreach (SupabaseImportPlan::tables() as $t) {
+            if ($extra = \App\Support\Import\McMartSchema::jsonColumns($t)) {
+                $expected[$t] = array_values(array_unique(array_merge($expected[$t] ?? [], $extra)));
+            }
+        }
+        $sort = function (array $map) { foreach ($map as &$v) { sort($v); } return $map; };
+        $declared = $sort($declared);
+        $expected = $sort($expected);
         ksort($declared);
         ksort($expected);
         $this->assertEquals($expected, $declared);

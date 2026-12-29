@@ -1,0 +1,54 @@
+name: Import dry run
+
+# Copies the live MC Mart database (read only) into a throw-away MySQL and checks that nothing is lost.
+# Logs are public: only table names and OK/MISMATCH are shown, never values or volumes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/dryrun', '.github/workflows/import-dryrun.yml']
+
+jobs:
+  dryrun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: dryrun
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: dryrun
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    defaults:
+      run:
+        shell: bash ${{ github.workspace }}/.github/redact-run.sh {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, pdo_pgsql, bcmath, mbstring, intl, zip, gd
+          coverage: none
+      - name: Prepare
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env && php artisan key:generate
+          php artisan migrate --force
+      - name: Copy from Supabase and verify
+        working-directory: backend
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          hide() { sed -uE 's/[0-9]+/N/g'; }
+          php artisan zabely:import-supabase --force --site-url=https://mcmartlimited.com 2>&1 | hide
+          php artisan zabely:verify-import --site-url=https://mcmartlimited.com 2>&1 | hide

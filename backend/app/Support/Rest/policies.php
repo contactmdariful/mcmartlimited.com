@@ -97,4 +97,8 @@ return [
     'expenses' => $staffAll,
     'income_categories' => $staffAll,
     'incomes' => $staffAll,
-];
+
+    // ---- MC Mart only: staff read; written by server code unless the admin screens edit them ----
+    'coupons' => ['read' => 'staff', 'write' => 'admin'],
+] + array_fill_keys(\App\Support\Import\McMartSchema::newTables(), ['read' => 'staff', 'write' => 'none']);
+

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Import\McMartSchema;
 use App\Support\Import\SupabaseImportPlan;
 use App\Support\Import\ValueConverter;
 use Illuminate\Console\Command;
@@ -56,7 +57,7 @@ class ImportSupabase extends Command
             }
             $this->syncOrderNumberSequence($target);
         } catch (Throwable $e) {
-            $this->error('Import stopped: '.$e->getMessage());
+            $this->error('Import stopped at '.($table ?? '?').': '.\App\Support\Import\SafeError::describe($e));
 
             return self::FAILURE;
         } finally {
@@ -89,9 +90,8 @@ class ImportSupabase extends Command
         $sourceCols = array_column($source->select(
             "select column_name from information_schema.columns where table_schema = 'public' and table_name = ?", [$table]
         ), 'column_name');
-        $missing = array_diff(array_keys($columns), $sourceCols);
-        if ($missing) {
-            throw new \RuntimeException("$table: columns missing in Supabase: ".implode(', ', $missing));
+        if ($sourceCols === []) {
+            return 0; // MC Mart never had this table
         }
         $extra = array_diff($sourceCols, array_keys($columns));
         if ($extra) {
@@ -99,7 +99,15 @@ class ImportSupabase extends Command
         }
 
         $target->table($table)->delete();
-        $select = implode(', ', array_map(fn ($c) => '"'.$c.'"', array_keys($columns)));
+        // Columns MC Mart does not have keep their MySQL default.
+        $expressions = [];
+        foreach (array_keys($columns) as $c) {
+            if (($e = McMartSchema::expression($table, $c, $sourceCols)) !== null) {
+                $expressions[$c] = "$e as \"$c\"";
+            }
+        }
+        $columns = array_intersect_key($columns, $expressions);
+        $select = implode(', ', $expressions);
         $orderBy = in_array('id', $sourceCols, true) ? 'id' : $sourceCols[0];
         $count = 0;
         $chunk = max(1, (int) $this->option('chunk'));

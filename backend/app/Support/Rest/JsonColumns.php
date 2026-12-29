@@ -30,7 +30,8 @@ final class JsonColumns
 
     public static function has(string $table, string $column): bool
     {
-        return in_array($column, self::MAP[$table] ?? [], true);
+        return in_array($column, self::MAP[$table] ?? [], true)
+            || in_array($column, \App\Support\Import\McMartSchema::jsonColumns($table), true);
     }
 
     /** Type name to use for conversions: "json" for JSON columns whatever the server reports. */

@@ -12,6 +12,12 @@ final class SupabaseImportPlan
     /** @return list<string> */
     public static function tables(): array
     {
+        return array_merge(self::baseTables(), ['coupons'], array_values(array_diff(McMartSchema::newTables(), ['coupons'])));
+    }
+
+    /** ChinaStoreBD's own copy list. */
+    public static function baseTables(): array
+    {
         return [
             // catalog
             'brands', 'categories', 'colors', 'sizes', 'products', 'product_categories', 'product_images',
