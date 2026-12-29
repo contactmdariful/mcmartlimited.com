@@ -3628,5 +3628,185 @@
   "product_reviews": [
    "image_urls"
   ]
+ },
+ "relax": {
+  "abandoned_checkouts": [
+   "converted_order_id",
+   "device_id",
+   "hash",
+   "landing_page_id",
+   "recovered_order_id",
+   "shipping_area",
+   "shipping_district",
+   "source"
+  ],
+  "blocked_entries": [
+   "blocked_by",
+   "entry_type",
+   "expires_at"
+  ],
+  "couriers": [
+   "api_base_url",
+   "api_key",
+   "api_secret",
+   "webhook_secret"
+  ],
+  "customer_otps": [
+   "verified_at"
+  ],
+  "customers": [
+   "area",
+   "block_reason",
+   "city",
+   "deleted_at",
+   "district",
+   "email",
+   "ip_address",
+   "notes"
+  ],
+  "footer_settings": [
+   "about_text_en",
+   "contact_address",
+   "contact_email",
+   "contact_phone",
+   "facebook_url",
+   "instagram_url",
+   "payment_methods",
+   "tiktok_url",
+   "whatsapp_message",
+   "whatsapp_number",
+   "youtube_url"
+  ],
+  "fraud_check_cache": [
+   "courier_data",
+   "delivered_orders",
+   "raw_response",
+   "returned_orders",
+   "total_orders"
+  ],
+  "order_items": [
+   "color",
+   "cost_price",
+   "product_id",
+   "product_image",
+   "size",
+   "variant_id"
+  ],
+  "orders": [
+   "admin_notes",
+   "advance_payment_amount",
+   "campaign_name",
+   "cancelled_at",
+   "consignment_id",
+   "coupon_code",
+   "coupon_id",
+   "courier_id",
+   "courier_last_webhook_at",
+   "courier_name",
+   "courier_provider",
+   "courier_status",
+   "courier_status_raw",
+   "courier_synced_at",
+   "created_via",
+   "customer_email",
+   "customer_id",
+   "deleted_at",
+   "delivered_at",
+   "delivery_status",
+   "device_id",
+   "discount_note",
+   "discount_type",
+   "external_id",
+   "fbc",
+   "fbp",
+   "ip_address",
+   "landing_page_id",
+   "notes",
+   "order_canceled_event_error",
+   "order_canceled_event_id",
+   "order_canceled_event_sent_at",
+   "order_canceled_event_status",
+   "order_confirmed_event_error",
+   "order_confirmed_event_id",
+   "order_confirmed_event_sent_at",
+   "order_confirmed_event_status",
+   "order_returned_event_error",
+   "order_returned_event_id",
+   "order_returned_event_sent_at",
+   "order_returned_event_status",
+   "order_shipping_event_error",
+   "order_shipping_event_id",
+   "order_shipping_event_sent_at",
+   "order_shipping_event_status",
+   "order_source",
+   "payment_transaction_id",
+   "purchase_event_error",
+   "purchase_event_id",
+   "purchase_event_sent_at",
+   "shipped_at",
+   "shipping_area",
+   "shipping_district",
+   "shipping_method",
+   "source",
+   "tracking_code",
+   "tracking_number",
+   "tracking_url",
+   "traffic_medium",
+   "traffic_source",
+   "user_agent",
+   "utm_campaign",
+   "utm_medium",
+   "utm_source"
+  ],
+  "product_images": [
+   "alt_text"
+  ],
+  "product_variants": [
+   "color_id",
+   "compare_price",
+   "image_url",
+   "name",
+   "price",
+   "size_id",
+   "sku",
+   "sku_suffix"
+  ],
+  "products": [
+   "brand",
+   "brand_id",
+   "compare_price",
+   "description",
+   "description_bn",
+   "description_en",
+   "image_url",
+   "landing_hero_image",
+   "meta_description",
+   "meta_keywords",
+   "meta_title",
+   "name",
+   "name_bn",
+   "short_description",
+   "sku",
+   "thumbnail_url",
+   "video_url",
+   "weight"
+  ],
+  "site_settings": [
+   "description"
+  ],
+  "sms_logs": [
+   "cost",
+   "error_message",
+   "order_id",
+   "order_number",
+   "response",
+   "template",
+   "template_name"
+  ],
+  "team_profiles": [
+   "avatar_url",
+   "full_name",
+   "phone"
+  ]
  }
 }
