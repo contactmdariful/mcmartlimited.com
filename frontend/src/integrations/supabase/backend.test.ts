@@ -30,8 +30,8 @@ describe('backendFetch', () => {
 
 describe('image thumbnails on the self-hosted domain', () => {
   it('uses the render endpoint for storage objects on any host', () => {
-    expect(getOptimizedImageUrl('https://chinastorebdb.com/storage/v1/object/public/product-images/a.webp', 400, 75))
-      .toBe('https://chinastorebdb.com/storage/v1/render/image/public/product-images/a.webp?width=400&quality=75&resize=contain');
+    expect(getOptimizedImageUrl('https://mcmartlimited.com/storage/v1/object/public/product-images/a.webp', 400, 75))
+      .toBe('https://mcmartlimited.com/storage/v1/render/image/public/product-images/a.webp?width=400&quality=75&resize=contain');
   });
   it('leaves other images alone', () => {
     expect(getOptimizedImageUrl('https://cdn.example.com/a.webp')).toBe('https://cdn.example.com/a.webp');

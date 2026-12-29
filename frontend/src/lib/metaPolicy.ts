@@ -6,14 +6,14 @@ export type MetaEventName = typeof BROWSER_EVENTS[number] | 'OrderPlaced' | 'Pur
 export function productionUrl(raw: unknown): string | null {
   try {
     const u = new URL(String(raw));
-    if (u.protocol !== 'https:' || !['chinastorebdb.com', 'www.chinastorebdb.com'].includes(u.hostname) || u.port || u.username || u.password || /^\/admin(?:\/|$)/.test(u.pathname)) return null;
+    if (u.protocol !== 'https:' || !['mcmartlimited.com', 'www.mcmartlimited.com'].includes(u.hostname) || u.port || u.username || u.password || /^\/admin(?:\/|$)/.test(u.pathname)) return null;
     // Only the ad's own tags (utm_*, fbclid) stay, so Meta sees the landing URL; nothing a visitor typed.
     const keep = [...u.searchParams].filter(([k]) => /^utm_[a-z_]{1,20}$/.test(k) || k === 'fbclid').map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v.slice(0, 500))}`);
     return u.origin + u.pathname + (keep.length ? `?${keep.join('&')}` : '');
   } catch { return null; }
 }
 export function productionOrigin(raw: string | null): boolean {
-  return raw === 'https://chinastorebdb.com' || raw === 'https://www.chinastorebdb.com';
+  return raw === 'https://mcmartlimited.com' || raw === 'https://www.mcmartlimited.com';
 }
 export function purchaseTransition(before: string, after: string, deleted: boolean, historical: boolean, identityExists: boolean, websiteOrigin = before === 'pending'): boolean {
   return websiteOrigin && ['pending', 'abandoned'].includes(before) && after === 'confirmed' && !deleted && !historical && !identityExists;

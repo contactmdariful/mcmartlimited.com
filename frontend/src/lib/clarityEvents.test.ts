@@ -14,9 +14,9 @@ describe('Clarity funnel events', () => {
     expect(fn.mock.calls).toEqual([['set', 'order_source', 'badge'], ['event', 'order_button_click']]);
   });
   it('reads UTM tags and marks ad traffic', () => {
-    expect(sessionTagsFromUrl('https://chinastorebdb.com/product/x?utm_source=facebook&utm_campaign=rack&fbclid=abc'))
+    expect(sessionTagsFromUrl('https://mcmartlimited.com/product/x?utm_source=facebook&utm_campaign=rack&fbclid=abc'))
       .toEqual({ utm_source: 'facebook', utm_campaign: 'rack', ad_traffic: 'yes' });
-    expect(sessionTagsFromUrl('https://chinastorebdb.com/')).toEqual({});
+    expect(sessionTagsFromUrl('https://mcmartlimited.com/')).toEqual({});
   });
   it('recognises contact links', () => {
     expect(contactClickEvent('tel:01700000000')).toBe('call_click');

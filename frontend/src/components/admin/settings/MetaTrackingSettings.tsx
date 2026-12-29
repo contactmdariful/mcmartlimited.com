@@ -14,7 +14,7 @@ import ExtraPixels,{sendPixelTest} from './ExtraPixels';
 type Config={pixel_id:string;test_event_code:string;browser_pixel_enabled:boolean;server_capi_enabled:boolean;debug_enabled:boolean;phase2_enabled:boolean;purchase_customer_matching:boolean;purchase_on_confirm:boolean;site_url:string};
 // Meta's Dataset ID is the same number as the Pixel ID, so the old separate field is dropped on save.
 const withoutDataset=(v:Record<string,unknown>)=>{const {dataset_id:_d,...rest}=v;return rest;};
-const defaults:Config={pixel_id:'',test_event_code:'',browser_pixel_enabled:false,server_capi_enabled:false,debug_enabled:false,phase2_enabled:false,purchase_customer_matching:false,purchase_on_confirm:true,site_url:'https://chinastorebdb.com'};
+const defaults:Config={pixel_id:'',test_event_code:'',browser_pixel_enabled:false,server_capi_enabled:false,debug_enabled:false,phase2_enabled:false,purchase_customer_matching:false,purchase_on_confirm:true,site_url:'https://mcmartlimited.com'};
 const str=(v:unknown)=>typeof v==='string'?v:'';
 
 const MetaTrackingSettings=forwardRef<HTMLDivElement>((_,ref)=>{
@@ -55,7 +55,7 @@ const MetaTrackingSettings=forwardRef<HTMLDivElement>((_,ref)=>{
  const test=useMutation({mutationFn:async()=>sendPixelTest('main',String(saved.data?.test_event_code||'')),onSuccess:m=>setTestResult(m),onError:e=>setTestResult(`Failed: ${(e as Error).message}`)});
  const tokenSaved=!!tokenRow.data;
  const serverReady=config.server_capi_enabled&&!!config.pixel_id&&tokenSaved;
- return <Card ref={ref}><CardHeader><CardTitle>Meta Pixel & Conversions API</CardTitle><CardDescription>Production domains: chinastorebdb.com and www.chinastorebdb.com</CardDescription></CardHeader><CardContent className="space-y-5">
+ return <Card ref={ref}><CardHeader><CardTitle>Meta Pixel & Conversions API</CardTitle><CardDescription>Production domains: mcmartlimited.com and www.mcmartlimited.com</CardDescription></CardHeader><CardContent className="space-y-5">
  <div className="space-y-2"><Label htmlFor="meta-pixel-id">Pixel ID</Label><Input id="meta-pixel-id" inputMode="numeric" value={config.pixel_id} onChange={e=>setConfig({...config,pixel_id:e.target.value.trim()})}/></div>
  <div className="space-y-2"><Label htmlFor="meta-token">Conversions API Access Token</Label>
   <Input id="meta-token" name="meta-capi-token" type="password" autoComplete="new-password" data-1p-ignore data-lpignore="true" spellCheck={false} placeholder={tokenSaved?'Saved — enter a new token only to replace it':'Paste token from Events Manager → Settings → Conversions API'} value={token} onChange={e=>setToken(e.target.value)}/>

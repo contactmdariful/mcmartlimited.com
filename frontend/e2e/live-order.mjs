@@ -2,11 +2,11 @@
  * One real test order through the live checkout on a phone-sized screen, then the success page and
  * Track Order. Outside hosts are blocked in the browser (no Pixel from the runner); the server still
  * does everything it does for a real order (SMS, Meta OrderPlaced).
- *   BASE=https://chinastorebdb.com PHONE=01XXXXXXXXX node e2e/live-order.mjs
+ *   BASE=https://mcmartlimited.com PHONE=01XXXXXXXXX node e2e/live-order.mjs
  */
 import { chromium } from 'playwright';
 
-const BASE = process.env.BASE || 'https://chinastorebdb.com';
+const BASE = process.env.BASE || 'https://mcmartlimited.com';
 const PHONE = process.env.PHONE;
 if (!/^01\d{9}$/.test(PHONE || '')) { console.log('PHONE must be 01XXXXXXXXX'); process.exit(1); }
 const origin = new URL(BASE).origin;

@@ -31,7 +31,7 @@ class FinanceTest extends TestCase
     private function admin(): array
     {
         $id = (string) Str::uuid();
-        $email = 'fin-'.Str::random(6).'@chinastorebdb.com';
+        $email = 'fin-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $id, 'email' => $email, 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => 'super_admin']);
         $this->flushHeaders();

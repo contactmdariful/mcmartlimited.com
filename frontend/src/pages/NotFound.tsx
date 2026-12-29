@@ -12,7 +12,7 @@ const NotFound = () => {
   return (
     <>
       <SEOHead
-        title="Page not found - ChinaStoreBD"
+        title="Page not found - MC Mart"
         description="The page you are looking for does not exist."
         canonicalPath={location.pathname}
         noindex

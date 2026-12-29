@@ -2,7 +2,7 @@ import {describe,it,expect,vi,beforeEach} from 'vitest';
 const invoke=vi.hoisted(()=>vi.fn());
 vi.mock('@/integrations/supabase/client',()=>({supabase:{functions:{invoke}}}));
 // URLs alone are not permission; mock only the origin guard to exercise consent in jsdom.
-vi.mock('./metaPolicy',async()=>{const m=await vi.importActual<typeof import('./metaPolicy')>('./metaPolicy');return {...m,productionUrl:()=> 'https://chinastorebdb.com/'};});
+vi.mock('./metaPolicy',async()=>{const m=await vi.importActual<typeof import('./metaPolicy')>('./metaPolicy');return {...m,productionUrl:()=> 'https://mcmartlimited.com/'};});
 import {configureMetaConsent,saveMetaChoices,advertisingAllowed,observeMetaConsent,checkoutMetaContext} from './metaConsent';
 import {NOTICE_VERSION} from './metaPolicy';
 const evidence={id:'local-qa',version:1,advertising:true,matching:true,withdrawn:false,gpc:false,notice_version:NOTICE_VERSION,expires_at:'2099-01-01'};
@@ -62,7 +62,7 @@ describe('actual frontend consent integration',()=>{
   try {
    expect(await saveMetaChoices(true,true)).not.toBeNull();
    expect(await advertisingAllowed()).toBe(true);
-   expect(await checkoutMetaContext()).toMatchObject({capability:'f'.repeat(64),event_source_url:'https://chinastorebdb.com/'});
+   expect(await checkoutMetaContext()).toMatchObject({capability:'f'.repeat(64),event_source_url:'https://mcmartlimited.com/'});
   } finally { storage.mockRestore();cookie.mockRestore(); }
  });
 });

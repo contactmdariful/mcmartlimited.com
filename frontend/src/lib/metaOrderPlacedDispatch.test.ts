@@ -7,7 +7,7 @@ const saved = { success: true, idempotent: false, orderId: 'synthetic-001', orde
 describe('post-commit server OrderPlaced wakeup', () => {
   it('retained wakeup dispatches the committed worker snapshot without a browser success handler', async () => {
     const consent = { id: 'synthetic', version: 1, advertising: true, matching: true, withdrawn: false, gpc: false, notice_version: NOTICE_VERSION, expires_at: '2099-01-01' };
-    const job: Job = { id: 'synthetic-job', lease_token: 'synthetic-lease', attempts: 1, mode: 'live', event_name: 'OrderPlaced', event_id: 'order_synthetic-001', occurred_at: '2026-11-23T05:00:00Z', source_url: 'https://chinastorebdb.com/checkout', custom_data: { value: 3499, currency: 'BDT', content_ids: ['synthetic-product'], num_items: 1 }, consent };
+    const job: Job = { id: 'synthetic-job', lease_token: 'synthetic-lease', attempts: 1, mode: 'live', event_name: 'OrderPlaced', event_id: 'order_synthetic-001', occurred_at: '2026-11-23T05:00:00Z', source_url: 'https://mcmartlimited.com/checkout', custom_data: { value: 3499, currency: 'BDT', content_ids: ['synthetic-product'], num_items: 1 }, consent };
     const context = { latest: consent, matching: { client_user_agent: 'Synthetic QA', client_ip_address: '192.0.2.1' }, orderStatus: 'pending', deleted: false, enabled: true };
     const send = vi.fn(async (_payload: unknown, _mode: 'live' | 'test') => ({ success: true, http_status: 200, retryable: false, retry_after_ms: 0, response: { events_received: 1 } }));
     const tasks: Promise<void>[] = [];

@@ -23,10 +23,10 @@ describe('matching continuity without business changes',()=>{
  for(const event_name of ['CheckoutFormComplete','OrderPlaced','Purchase'] as const){
   it(`${event_name} carries identical hashes and original un-hashed visitor IDs`,async()=>{
    const id=event_name==='OrderPlaced'?'order_synthetic':event_name==='Purchase'?'purchase_synthetic':'cfc_synthetic';
-   const payload=await buildPayload({event_name,event_id:id,occurred_at:new Date(now-500).toISOString(),source_url:'https://chinastorebdb.com/product/rack',custom_data:{value:3499,currency:'BDT'},consent:evidence},evidence,{...plain,...visitor},now);
+   const payload=await buildPayload({event_name,event_id:id,occurred_at:new Date(now-500).toISOString(),source_url:'https://mcmartlimited.com/product/rack',custom_data:{value:3499,currency:'BDT'},consent:evidence},evidence,{...plain,...visitor},now);
    for(const k of ['ph','fn','ln','ct','st','country','external_id'] as const)expect(payload?.user_data[k]).toEqual([await sha256(plain[k])]);
    expect(payload?.user_data).toMatchObject(visitor);
-   expect(payload?.event_source_url).toBe('https://chinastorebdb.com/product/rack');expect(payload?.event_id).toBe(id);
+   expect(payload?.event_source_url).toBe('https://mcmartlimited.com/product/rack');expect(payload?.event_id).toBe(id);
   });
  }
  it('returning customer hashes are not hashed a second time on the server',async()=>{
@@ -34,7 +34,7 @@ describe('matching continuity without business changes',()=>{
   expect(readStoredMatching()).toEqual(hashes);
   expect(localStorage.getItem(MATCH_KEY)).not.toContain('8801712345678');
   expect(localStorage.getItem(MATCH_KEY)).not.toContain('mary');
-  const payload=await buildPayload({event_name:'InitiateCheckout',event_id:'ic_synthetic',occurred_at:new Date(now-500).toISOString(),source_url:'https://chinastorebdb.com/checkout',custom_data:{},consent:evidence},evidence,{hashed_fields:readStoredMatching()||{},...visitor},now);
+  const payload=await buildPayload({event_name:'InitiateCheckout',event_id:'ic_synthetic',occurred_at:new Date(now-500).toISOString(),source_url:'https://mcmartlimited.com/checkout',custom_data:{},consent:evidence},evidence,{hashed_fields:readStoredMatching()||{},...visitor},now);
   expect(payload?.user_data.ph).toEqual([hashes.ph]);
  });
  it('rejects stale, future and malformed saved click IDs; accepts test123',()=>{
@@ -50,16 +50,16 @@ describe('matching continuity without business changes',()=>{
  });
  it('backend accepts only designated matching data, ignoring forged IP/UA and custom contact fields',async()=>{
   let queued:Record<string,unknown>|undefined;
-  const response=await browserHandler({authorize:async()=>true,enqueue:async e=>{queued=e;}})(new Request('https://backend.invalid',{method:'POST',headers:{origin:'https://chinastorebdb.com','x-meta-capability':'a'.repeat(64)},body:JSON.stringify({event_name:'CheckoutFormComplete',event_id:'cfc_synthetic_123456',event_source_url:'https://chinastorebdb.com/checkout',matching_fields:plain,user_data:{...visitor,external_id:plain.external_id},custom_data:{phone:plain.ph}})}));
+  const response=await browserHandler({authorize:async()=>true,enqueue:async e=>{queued=e;}})(new Request('https://backend.invalid',{method:'POST',headers:{origin:'https://mcmartlimited.com','x-meta-capability':'a'.repeat(64)},body:JSON.stringify({event_name:'CheckoutFormComplete',event_id:'cfc_synthetic_123456',event_source_url:'https://mcmartlimited.com/checkout',matching_fields:plain,user_data:{...visitor,external_id:plain.external_id},custom_data:{phone:plain.ph}})}));
   expect(response.status).toBe(202);expect(queued?.matching_context).toMatchObject({ph:plain.ph,ct:'cumilla',external_id:'synthetic-visitor',fbp:visitor.fbp,fbc:visitor.fbc});
   expect(queued?.matching_context).not.toHaveProperty('client_ip_address');expect(queued?.matching_context).not.toHaveProperty('client_user_agent');expect(queued?.custom_data).not.toHaveProperty('phone');
  });
  it('checkout snapshot derives city on the server and retains original visitor identity',async()=>{
-  const ctx=await draftMetaContext(new Request('https://backend.invalid',{headers:{origin:'https://chinastorebdb.com','user-agent':visitor.client_user_agent}}),{name:customer.name,phone:customer.phone,address:customer.address,shipping_zone:customer.shippingZone,meta_context:{capability:'a'.repeat(64),event_source_url:'https://chinastorebdb.com/product/rack',external_id:plain.external_id,fbp:visitor.fbp,fbc:visitor.fbc,matching_fields:{ct:'wrong'}}});
+  const ctx=await draftMetaContext(new Request('https://backend.invalid',{headers:{origin:'https://mcmartlimited.com','user-agent':visitor.client_user_agent}}),{name:customer.name,phone:customer.phone,address:customer.address,shipping_zone:customer.shippingZone,meta_context:{capability:'a'.repeat(64),event_source_url:'https://mcmartlimited.com/product/rack',external_id:plain.external_id,fbp:visitor.fbp,fbc:visitor.fbc,matching_fields:{ct:'wrong'}}});
   expect(ctx?.matching_fields).toMatchObject({ph:plain.ph,fn:'mary',ln:'smith',ct:'cumilla',st:'chattogram',country:'bd'});
   expect(ctx).toMatchObject({external_id:'synthetic-visitor',fbp:visitor.fbp,fbc:visitor.fbc,client_user_agent:visitor.client_user_agent});
  });
  it('withdrawal suppresses complete matching as well as cookies',async()=>{
-  expect(await buildPayload({event_name:'Purchase',event_id:'purchase_synthetic',occurred_at:new Date(now-500).toISOString(),source_url:'https://chinastorebdb.com/checkout',custom_data:{},consent:evidence},{...evidence,matching:false},{...plain,...visitor},now)).toBeNull();
+  expect(await buildPayload({event_name:'Purchase',event_id:'purchase_synthetic',occurred_at:new Date(now-500).toISOString(),source_url:'https://mcmartlimited.com/checkout',custom_data:{},consent:evidence},{...evidence,matching:false},{...plain,...visitor},now)).toBeNull();
  });
 });

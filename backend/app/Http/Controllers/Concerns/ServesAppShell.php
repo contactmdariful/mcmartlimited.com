@@ -156,7 +156,7 @@ trait ServesAppShell
             $req = request();
             $id = $req->query('fbclid');
             $host = strtolower($req->getHost());
-            if (! is_string($id) || ! preg_match('/^[A-Za-z0-9_-]{1,500}$/', $id) || ! in_array($host, ['chinastorebdb.com', 'www.chinastorebdb.com'], true)) {
+            if (! is_string($id) || ! preg_match('/^[A-Za-z0-9_-]{1,500}$/', $id) || ! in_array($host, ['mcmartlimited.com', 'www.mcmartlimited.com'], true)) {
                 return $response;
             }
             $current = (string) $req->cookies->get('_fbc', '');
@@ -164,7 +164,7 @@ trait ServesAppShell
                 return $response; // same click already stored
             }
             $ms = (int) floor(microtime(true) * 1000);
-            $response->headers->setCookie(\Symfony\Component\HttpFoundation\Cookie::create('_fbc', "fb.1.$ms.$id", time() + 90 * 86400, '/', 'chinastorebdb.com', true, false, true, 'lax'));
+            $response->headers->setCookie(\Symfony\Component\HttpFoundation\Cookie::create('_fbc', "fb.1.$ms.$id", time() + 90 * 86400, '/', 'mcmartlimited.com', true, false, true, 'lax'));
         } catch (\Throwable) {
             // tracking only
         }

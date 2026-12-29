@@ -10,14 +10,14 @@
  * Reads only: GET requests and the read RPCs below go to the live API; every other request is refused
  * (no Meta events, no orders, no sign-ins).
  *
- *   SITE_ORIGIN=https://chinastorebdb.com node scripts/snapshot-products.mjs   (after `vite build`)
+ *   SITE_ORIGIN=https://mcmartlimited.com node scripts/snapshot-products.mjs   (after `vite build`)
  * Output: dist/__snapshots/product/<slug>.json  { html, basis, made_at }
  */
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, extname, resolve } from 'node:path';
 
-const ORIGIN = (process.env.SITE_ORIGIN || 'https://chinastorebdb.com').replace(/\/+$/, '');
+const ORIGIN = (process.env.SITE_ORIGIN || 'https://mcmartlimited.com').replace(/\/+$/, '');
 const DIST = resolve(process.env.DIST || 'dist');
 const OUT = join(DIST, '__snapshots', 'product');
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';

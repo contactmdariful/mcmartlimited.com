@@ -69,7 +69,7 @@ const Page = () => {
     <Layout>
       <SEOHead
         title={live.meta_title_en || title}
-        description={live.meta_description_en || `${title} — ChinaStoreBD`}
+        description={live.meta_description_en || `${title} — MC Mart`}
         canonicalPath={`/page/${slug}`}
         jsonLd={jsonLd}
       />

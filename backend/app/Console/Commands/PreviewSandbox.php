@@ -22,7 +22,7 @@ class PreviewSandbox extends Command
     public function handle(): int
     {
         // A test site runs as 'production' too, so the live shop is told apart by its address.
-        $isLiveShop = parse_url((string) config('app.url'), PHP_URL_HOST) === 'chinastorebdb.com';
+        $isLiveShop = parse_url((string) config('app.url'), PHP_URL_HOST) === 'mcmartlimited.com';
         if (env('PREVIEW_SANDBOX') !== '1' || $isLiveShop) {
             $this->error('Refusing: only for copies (PREVIEW_SANDBOX=1, never the live shop).');
 

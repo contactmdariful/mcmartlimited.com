@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class GenerateProductFeed extends EdgeFunction
 {
-    private const SITE = 'https://chinastorebdb.com';
+    private const SITE = 'https://mcmartlimited.com';
 
     public function cors(): array
     {
@@ -46,7 +46,7 @@ final class GenerateProductFeed extends EdgeFunction
                     .($r['mpn'] ? "\n      <g:mpn>{$x($r['mpn'])}</g:mpn>" : '')."\n    </item>";
             }, $rows));
             $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:g=\"http://base.google.com/ns/1.0\">\n  <channel>\n"
-                ."    <title>ChinaStoreBD Product Feed</title>\n    <link>".self::SITE."</link>\n"
+                ."    <title>MC Mart Product Feed</title>\n    <link>".self::SITE."</link>\n"
                 ."    <description>Real product data feed for Google Merchant Center.</description>\n$items\n  </channel>\n</rss>";
 
             return response($xml, 200, $this->cors() + ['Content-Type' => 'application/xml; charset=utf-8', 'Cache-Control' => 'public, max-age=3600']);
@@ -82,7 +82,7 @@ final class GenerateProductFeed extends EdgeFunction
                 'availability' => ((int) ($stock[$p->id] ?? 0)) > 0 ? 'in_stock' : 'out_of_stock',
                 'price' => number_format($discounted ? $compare : $price, 2, '.', '').' BDT',
                 'sale_price' => $discounted ? number_format($price, 2, '.', '').' BDT' : null,
-                'brand' => $p->brand ?: 'ChinaStoreBD', 'mpn' => $p->sku ?: null,
+                'brand' => $p->brand ?: 'MC Mart', 'mpn' => $p->sku ?: null,
             ];
         }
 

@@ -70,10 +70,10 @@ class MetaTest extends TestCase
         $this->configure();
         $cust = (string) Str::uuid();
         DB::table('customers')->insert(['id' => $cust, 'name' => 'মোঃ রহিম উদ্দিন', 'phone' => '8801712345678', 'address' => 'Chandina, Comilla']);
-        $cookie = \App\Support\Meta\ReturningCustomer::cookie($cust, 'chinastorebdb.com');
+        $cookie = \App\Support\Meta\ReturningCustomer::cookie($cust, 'mcmartlimited.com');
         $this->assertTrue($cookie->isHttpOnly());
         $this->assertStringNotContainsString('8801712345678', $cookie->getValue());
-        $ev = ['event_name' => 'ViewContent', 'event_id' => 'vc_rc', 'event_source_url' => 'https://chinastorebdb.com/product/rack',
+        $ev = ['event_name' => 'ViewContent', 'event_id' => 'vc_rc', 'event_source_url' => 'https://mcmartlimited.com/product/rack',
             'user_data' => ['external_id' => 'device-abc123'], 'server_customer_id' => (string) Str::uuid()]; // a page cannot claim a customer
         $this->withCredentials()->withUnencryptedCookie('zb_cid', $cookie->getValue())->postJson('/functions/v1/meta-capi', $ev)->assertOk();
         $u = $this->sentEvents()[0]['user_data'];
@@ -92,14 +92,14 @@ class MetaTest extends TestCase
         $this->configure();
         $fbp = 'fb.1.'.((int) (microtime(true) * 1000) - 5000).'.42';
         $r = $this->withHeaders(['User-Agent' => 'Server-UA'])->postJson('/functions/v1/meta-capi', [
-            'event_name' => 'AddToCart', 'event_id' => 'atc_1', 'event_time' => time() - 30, 'event_source_url' => 'https://chinastorebdb.com/product/rack?phone=0171',
+            'event_name' => 'AddToCart', 'event_id' => 'atc_1', 'event_time' => time() - 30, 'event_source_url' => 'https://mcmartlimited.com/product/rack?phone=0171',
             'client_user_agent' => 'Mozilla/5.0 Page', 'user_data' => ['fbp' => $fbp, 'ph' => '01712345678'],
             'matching_fields' => ['external_id' => 'device-abc123'], 'custom_data' => ['value' => 499, 'currency' => 'BDT', 'content_ids' => ['p1']],
         ])->assertOk();
         $this->assertSame(['success' => true, 'status' => 200, 'meta_response' => $this->graph], $r->json());
         Http::assertSent(fn (HttpRequest $q) => str_starts_with($q->url(), 'https://graph.facebook.com/v26.0/111/events?access_token=EAAG-TOKEN'));
         $ev = $this->sentEvents()[0];
-        $this->assertSame(['AddToCart', 'atc_1', 'website', 'https://chinastorebdb.com/product/rack', ['value' => 499, 'currency' => 'BDT', 'content_ids' => ['p1']]],
+        $this->assertSame(['AddToCart', 'atc_1', 'website', 'https://mcmartlimited.com/product/rack', ['value' => 499, 'currency' => 'BDT', 'content_ids' => ['p1']]],
             [$ev['event_name'], $ev['event_id'], $ev['action_source'], $ev['event_source_url'], $ev['custom_data']]);
         $this->assertSame([hash('sha256', '8801712345678')], $ev['user_data']['ph']);
         $this->assertSame([hash('sha256', 'device-abc123')], $ev['user_data']['external_id']);
@@ -173,7 +173,7 @@ class MetaTest extends TestCase
     {
         config(['services.meta_capi_queue' => true]);
         $this->configure();
-        $ev = ['event_name' => 'ViewContent', 'event_time' => time() - 10, 'event_source_url' => 'https://chinastorebdb.com/product/rack',
+        $ev = ['event_name' => 'ViewContent', 'event_time' => time() - 10, 'event_source_url' => 'https://mcmartlimited.com/product/rack',
             'client_user_agent' => 'Mozilla/5.0 Page', 'user_data' => ['ph' => '01712345678'], 'custom_data' => ['value' => 499, 'currency' => 'BDT']];
         foreach ([1, 2, 3] as $i) {
             $this->postJson('/functions/v1/meta-capi', $ev + ['event_id' => "vc_$i"])->assertStatus(202)->assertExactJson(['success' => true, 'queued' => true]);
@@ -223,7 +223,7 @@ class MetaTest extends TestCase
         config(['services.meta_capi_queue' => true]);
         $this->configure();
         $ms = (int) floor(microtime(true) * 1000) - 60_000;
-        $ev = ['event_name' => 'PageView', 'event_time' => time() - 5, 'event_source_url' => 'https://chinastorebdb.com/'];
+        $ev = ['event_name' => 'PageView', 'event_time' => time() - 5, 'event_source_url' => 'https://mcmartlimited.com/'];
         $this->withCredentials()->withUnencryptedCookies(['_fbc' => "fb.1.$ms.AbC_123", '_fbp' => "fb.1.$ms.987654321"])
             ->postJson('/functions/v1/meta-capi', $ev + ['event_id' => 'pv_1', 'user_data' => []])->assertStatus(202);
         // what the page sent wins; a malformed cookie is ignored
@@ -248,7 +248,7 @@ class MetaTest extends TestCase
                 ? Http::response(['error' => ['message' => 'Invalid parameter', 'type' => 'OAuthException', 'code' => 100]], 400)
                 : Http::response(['events_received' => count($ids)], 200);
         };
-        $ev = ['event_name' => 'PageView', 'event_time' => time() - 5, 'event_source_url' => 'https://chinastorebdb.com/'];
+        $ev = ['event_name' => 'PageView', 'event_time' => time() - 5, 'event_source_url' => 'https://mcmartlimited.com/'];
         foreach (['a', 'b', 'bad', 'c', 'd', 'e', 'f'] as $id) {
             $this->postJson('/functions/v1/meta-capi', $ev + ['event_id' => $id])->assertStatus(202);
         }
@@ -313,7 +313,7 @@ class MetaTest extends TestCase
         $this->assertArrayNotHasKey('ph', $ev['user_data']);
         $this->assertArrayHasKey('external_id', $ev['user_data']);
         $this->assertArrayNotHasKey('custom_data', $ev);
-        $this->assertSame('https://chinastorebdb.com', $ev['event_source_url']);
+        $this->assertSame('https://mcmartlimited.com', $ev['event_source_url']);
         $this->assertLessThanOrEqual(time(), $ev['event_time']);
     }
 
@@ -357,7 +357,7 @@ class MetaTest extends TestCase
             'request_id' => (string) Str::uuid(), 'name' => 'Rahim', 'phone' => '01712345678', 'address' => 'Mirpur 10, Dhaka',
             'shipping_zone' => 'inside_dhaka', 'items' => [['product_id' => $p, 'quantity' => 2]], 'requires_advance_payment' => false,
             'advance_payment_amount' => 0, 'risk_score' => 0, 'is_flagged' => false,
-            'meta_context' => ['event_source_url' => 'https://chinastorebdb.com/checkout', 'fbc' => $fbc, 'external_id' => 'device-abc123',
+            'meta_context' => ['event_source_url' => 'https://mcmartlimited.com/checkout', 'fbc' => $fbc, 'external_id' => 'device-abc123',
                 'click_observed_at' => $clickMs, 'matching_fields' => ['ph' => '01712345678', 'fn' => 'rahim']],
         ];
         $r = $this->withHeaders(['User-Agent' => 'Customer-Phone-UA'])->postJson('/functions/v1/place-order', $body)->assertOk();
@@ -366,11 +366,11 @@ class MetaTest extends TestCase
         $events = $this->sentEvents();
         $this->assertCount(1, $events);
         $ev = $events[0];
-        $this->assertSame(['OrderPlaced', "order_$orderId", 'https://chinastorebdb.com/checkout', ['value' => 1080, 'currency' => 'BDT', 'order_id' => $r->json('orderNumber')]],
+        $this->assertSame(['OrderPlaced', "order_$orderId", 'https://mcmartlimited.com/checkout', ['value' => 1080, 'currency' => 'BDT', 'order_id' => $r->json('orderNumber')]],
             [$ev['event_name'], $ev['event_id'], $ev['event_source_url'], $ev['custom_data']]);
         $this->assertSame([$fbc, 'Customer-Phone-UA', [hash('sha256', '8801712345678')]], [$ev['user_data']['fbc'], $ev['user_data']['client_user_agent'], $ev['user_data']['ph']]);
         $o = DB::table('orders')->where('id', $orderId)->first();
-        $this->assertSame(['https://chinastorebdb.com/checkout', 'Customer-Phone-UA'], [$o->meta_checkout_url, $o->meta_client_user_agent]);
+        $this->assertSame(['https://mcmartlimited.com/checkout', 'Customer-Phone-UA'], [$o->meta_checkout_url, $o->meta_client_user_agent]);
         $this->assertSame($o->ip_address, $ev['user_data']['client_ip_address']);
 
         // Retry of the same checkout: no second OrderPlaced.
@@ -382,7 +382,7 @@ class MetaTest extends TestCase
     private function staff(?string $role = 'staff'): array
     {
         $id = (string) Str::uuid();
-        $email = 'u-'.Str::random(6).'@chinastorebdb.com';
+        $email = 'u-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $id, 'email' => $email, 'password' => bcrypt('Secret123')]);
         if ($role) {
             DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => $role]);
@@ -400,7 +400,7 @@ class MetaTest extends TestCase
         $id = (string) Str::uuid();
         DB::table('orders')->insert(array_merge(['id' => $id, 'order_number' => '185', 'customer_id' => $customer, 'customer_name' => 'Md. Rahim Uddin',
             'customer_phone' => '8801712345678', 'customer_address' => 'House 12, Mirpur, Dhaka', 'shipping_zone' => 'inside_dhaka', 'status' => $status,
-            'subtotal' => 1000, 'total' => 1060, 'device_id' => 'device-abc123', 'ip_address' => '203.0.113.5', 'meta_checkout_url' => 'https://chinastorebdb.com/checkout'], $over));
+            'subtotal' => 1000, 'total' => 1060, 'device_id' => 'device-abc123', 'ip_address' => '203.0.113.5', 'meta_checkout_url' => 'https://mcmartlimited.com/checkout'], $over));
         $p = (string) Str::uuid();
         DB::table('products')->insert(['id' => $p, 'name_en' => 'Rack', 'slug' => 'rack-'.Str::random(5), 'price' => 500]);
         DB::table('order_items')->insert(['id' => (string) Str::uuid(), 'order_id' => $id, 'product_id' => $p, 'product_name' => 'Rack', 'product_price' => 500, 'quantity' => 2, 'total' => 1000]);
@@ -419,7 +419,7 @@ class MetaTest extends TestCase
         $r = $this->postJson('/functions/v1/fb-purchase-event', ['order_id' => $id], $h)->assertOk();
         $this->assertSame(['success' => true, 'status' => 'sent', 'event_id' => "purchase_$id", 'test_mode' => false, 'meta_response' => $this->graph], $r->json());
         $ev = $this->sentEvents()[0];
-        $this->assertSame(['Purchase', 'https://chinastorebdb.com/checkout', 1060, 2, '185', 'product'],
+        $this->assertSame(['Purchase', 'https://mcmartlimited.com/checkout', 1060, 2, '185', 'product'],
             [$ev['event_name'], $ev['event_source_url'], $ev['custom_data']['value'], $ev['custom_data']['num_items'], $ev['custom_data']['order_id'], $ev['custom_data']['content_type']]);
         $this->assertSame([['id' => $ev['custom_data']['content_ids'][0], 'quantity' => 2, 'item_price' => 500]], $ev['custom_data']['contents']);
         $u = $ev['user_data'];

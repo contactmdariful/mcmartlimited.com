@@ -488,7 +488,7 @@ const OrderDetails = ({ order, onClose, layout = 'dialog' }: OrderDetailsProps) 
         recipient_phone: order.customer_phone,
         recipient_address: order.customer_address,
         amount_to_collect: Number(order.total),
-        item_description: itemDescriptions || 'ChinaStoreBD Items',
+        item_description: itemDescriptions || 'MC Mart Items',
         special_instruction: customerNote(order.notes) || undefined,
       },
       {
@@ -1371,7 +1371,7 @@ const OrderDetails = ({ order, onClose, layout = 'dialog' }: OrderDetailsProps) 
                   className="gap-1"
                   onClick={() => {
                     const parcelId = order.consignment_id || order.tracking_code || '';
-                    const storeName = siteInfo?.name_en || 'ChinaStoreBD';
+                    const storeName = siteInfo?.name_en || 'MC Mart';
                     const message = [
                       `📦 *Invoice - ${storeName}*`,
                       `Order: #${order.order_number}`,

@@ -31,7 +31,7 @@ const routesFile = resolve(distDir, "prerender-routes.json");
 const PORT = Number(process.env.PRERENDER_PORT || 5199);
 const NAV_TIMEOUT_MS = Number(process.env.PRERENDER_NAV_TIMEOUT_MS || 30_000);
 const BUILD_BUDGET_MS = Number(process.env.PRERENDER_BUDGET_MS || 180_000);
-const PUBLIC_ORIGIN = (process.env.PUBLIC_ORIGIN || "https://chinastorebdb.com").replace(/\/+$/, "");
+const PUBLIC_ORIGIN = (process.env.PUBLIC_ORIGIN || "https://mcmartlimited.com").replace(/\/+$/, "");
 
 // The SPA fallback MUST be a pristine copy of the built shell. Previously the
 // static server rewrote every unknown path to /index.html — which the "/"

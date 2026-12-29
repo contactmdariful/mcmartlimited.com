@@ -135,7 +135,7 @@ const TermsConditions = () => {
   const [lang, setLang] = useState<Lang>('bn');
   const { data: page, isLoading } = useStaticPage('terms-conditions');
   const { data: siteInfo } = useSiteInfo();
-  const siteName = siteInfo?.name_en || 'ChinaStoreBD';
+  const siteName = siteInfo?.name_en || 'MC Mart';
   const t = content_i18n[lang];
   const title = page?.title_en || t.defaultTitle;
   const content = page?.content_en ? DOMPurify.sanitize(page.content_en) : '';

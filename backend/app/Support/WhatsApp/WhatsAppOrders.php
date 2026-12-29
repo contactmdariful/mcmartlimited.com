@@ -86,7 +86,7 @@ final class WhatsAppOrders
             'redx' => "https://redx.com.bd/track-parcel/?trackingId=$tracking",
             default => '',
         } : '';
-        $site = rtrim((string) (config('app.url') ?: 'https://chinastorebdb.com'), '/');
+        $site = rtrim((string) (config('app.url') ?: 'https://mcmartlimited.com'), '/');
         $first = trim(explode(' ', trim((string) $order->customer_name))[0] ?? '');
 
         return [
@@ -105,7 +105,7 @@ final class WhatsAppOrders
             'tracking_code' => (string) ($tracking ?? ''),
             'tracking_link' => $link,
             'status' => (string) $order->status,
-            'site_name' => 'ChinaStoreBD',
+            'site_name' => 'MC Mart',
             'site_url' => $site,
             // Short link by order number (incomplete orders have none yet: their id).
             'admin_url' => $site.'/admin/orders/'.(($order->order_number ?? null) ?: $order->id),

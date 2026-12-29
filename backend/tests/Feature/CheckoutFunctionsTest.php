@@ -26,8 +26,8 @@ class CheckoutFunctionsTest extends TestCase
         $this->mug = (string) Str::uuid();
         DB::table('products')->insert(['id' => $this->rack, 'name_en' => 'Rack', 'slug' => 'rack', 'price' => 500]);
         DB::table('products')->insert(['id' => $this->mug, 'name_en' => 'Mug', 'slug' => 'mug', 'price' => 250.5]);
-        DB::table('product_images')->insert(['id' => (string) Str::uuid(), 'product_id' => $this->rack, 'image_url' => 'https://chinastorebdb.com/storage/v1/object/public/p/b.webp', 'sort_order' => 2]);
-        DB::table('product_images')->insert(['id' => (string) Str::uuid(), 'product_id' => $this->rack, 'image_url' => 'https://chinastorebdb.com/storage/v1/object/public/p/a.webp', 'sort_order' => 1]);
+        DB::table('product_images')->insert(['id' => (string) Str::uuid(), 'product_id' => $this->rack, 'image_url' => 'https://mcmartlimited.com/storage/v1/object/public/p/b.webp', 'sort_order' => 2]);
+        DB::table('product_images')->insert(['id' => (string) Str::uuid(), 'product_id' => $this->rack, 'image_url' => 'https://mcmartlimited.com/storage/v1/object/public/p/a.webp', 'sort_order' => 1]);
     }
 
     private function fn(string $name, mixed $body, array $headers = [])
@@ -54,7 +54,7 @@ class CheckoutFunctionsTest extends TestCase
     private function staff(): array
     {
         $id = (string) Str::uuid();
-        $email = 'staff-'.Str::random(6).'@chinastorebdb.com';
+        $email = 'staff-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $id, 'email' => $email, 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => 'manager']);
         $token = $this->postJson('/auth/v1/token?grant_type=password', ['email' => $email, 'password' => 'Secret123'])->json('access_token');
@@ -66,7 +66,7 @@ class CheckoutFunctionsTest extends TestCase
     {
         $clickMs = (int) (microtime(true) * 1000) - 60_000;
         $fbp = 'fb.1.'.$clickMs.'.987654';
-        $body = $this->capture(['meta_context' => ['fbp' => $fbp, 'fbclid' => 'IwAR_x-1', 'event_source_url' => 'https://chinastorebdb.com/checkout?phone=1', 'click_observed_at' => $clickMs]]);
+        $body = $this->capture(['meta_context' => ['fbp' => $fbp, 'fbclid' => 'IwAR_x-1', 'event_source_url' => 'https://mcmartlimited.com/checkout?phone=1', 'click_observed_at' => $clickMs]]);
         $this->fn('abandoned-checkout', $body)->assertOk()->assertExactJson(['success' => true, 'saved' => true, 'draft_id' => $body['draft_id']]);
 
         $draft = DB::table('abandoned_checkouts')->where('id', $body['draft_id'])->first();
@@ -82,7 +82,7 @@ class CheckoutFunctionsTest extends TestCase
         $this->assertNotEmpty($order->order_number);
         $this->assertSame(['source' => 'abandoned_checkout', 'rating' => 50, 'rating_source' => 'new_customer'],
             array_diff_key(json_decode($order->notes, true), ['cart_data' => 1]));
-        $this->assertSame([$fbp, 'IwAR_x-1', 'facebook', 'https://chinastorebdb.com/checkout', 'Mozilla/5.0 Test', '198.51.100.7'],
+        $this->assertSame([$fbp, 'IwAR_x-1', 'facebook', 'https://mcmartlimited.com/checkout', 'Mozilla/5.0 Test', '198.51.100.7'],
             [$order->fbp, $order->fb_click_id, $order->fb_source, $order->meta_checkout_url, $order->meta_client_user_agent, $order->ip_address]);
         $this->assertNotNull($order->meta_click_time);
         $this->assertTrue(DB::table('order_sms_jobs')->where('order_id', $order->id)->where('order_status', 'abandoned')->exists());
@@ -233,7 +233,7 @@ class CheckoutFunctionsTest extends TestCase
         $this->assertSame(['185', 'shipped', 1060, 'Rahim U*** A***', '***, Mirpur, Dhaka'],
             [$o['order_number'], $o['status'], $o['total'], $o['customer_name'], $o['customer_address']]);
         $this->assertMatchesRegularExpression('/T.*\+00:00$/', $o['created_at']);
-        $this->assertEquals(['product_name' => 'Rack', 'quantity' => 2, 'size' => 'L', 'image_url' => 'https://chinastorebdb.com/storage/v1/object/public/p/a.webp'],
+        $this->assertEquals(['product_name' => 'Rack', 'quantity' => 2, 'size' => 'L', 'image_url' => 'https://mcmartlimited.com/storage/v1/object/public/p/a.webp'],
             array_intersect_key($o['items'][0], array_flip(['product_name', 'quantity', 'size', 'image_url'])));
         $text = $r->getContent();
         $this->assertArrayNotHasKey('cost_price', $o['items'][0]);

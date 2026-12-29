@@ -36,7 +36,7 @@ class RpcAndTriggersTest extends TestCase
     private function staff(string $role = 'staff'): array
     {
         $this->staffId = (string) Str::uuid();
-        $email = $role.'-'.Str::random(6).'@chinastorebdb.com';
+        $email = $role.'-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $this->staffId, 'email' => $email, 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $this->staffId, 'role' => $role]);
         $this->flushHeaders();

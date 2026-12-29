@@ -13,7 +13,7 @@ const ScrollToTopButton = lazyWithRetry(() => import('@/components/common/Scroll
 /** Header and footer of the plain pages (policies, order tracking, order success). No shop, search or cart. */
 const Layout = ({ children }: { children: ReactNode; hideMobileNav?: boolean; reserveBottomBar?: boolean }) => {
   const { data: siteInfo } = useSiteInfo();
-  const name = siteInfo?.name_en || 'ChinaStoreBD';
+  const name = siteInfo?.name_en || 'MC Mart';
   const logo = (siteInfo as any)?.header_logo_url || (siteInfo as any)?.logo_url;
   return (
     <div className="flex min-h-screen flex-col bg-background">

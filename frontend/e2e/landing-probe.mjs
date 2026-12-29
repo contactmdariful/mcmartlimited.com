@@ -3,11 +3,11 @@
  * fbclid + UTM. Nothing reaches Meta: facebook.com/tr hits and our /functions/v1/meta-capi calls are
  * answered locally and only recorded. Orders and abandoned checkouts are never sent.
  * For each visit it prints which events the page tried to send, when, and with which page URL.
- *   BASE=https://chinastorebdb.com node e2e/landing-probe.mjs
+ *   BASE=https://mcmartlimited.com node e2e/landing-probe.mjs
  */
 import { chromium } from 'playwright';
 
-const BASE = process.env.BASE || 'https://chinastorebdb.com';
+const BASE = process.env.BASE || 'https://mcmartlimited.com';
 const origin = new URL(BASE).origin;
 const PATH = '/product/zabely-luxesteel-shoe-organizer-rack';
 const FB_UA = 'Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/489.0.0.53.79;]';

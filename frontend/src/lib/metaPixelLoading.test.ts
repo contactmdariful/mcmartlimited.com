@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   allowed: true,
   gate: undefined as Promise<boolean> | undefined,
-  source: 'https://chinastorebdb.com/product/test' as string | null,
+  source: 'https://mcmartlimited.com/product/test' as string | null,
   load: undefined as (() => Promise<void>) | undefined,
   consentChanged: undefined as (() => void) | undefined,
   invoke: vi.fn(async () => ({ data: {}, error: null })),
@@ -26,7 +26,7 @@ vi.mock('./metaPixelLoader', () => ({ scheduleMetaPixelLoad: (cb: () => Promise<
 describe('Deferred Meta download preserves tracking rules', () => {
   beforeEach(() => {
     vi.resetModules(); vi.clearAllMocks(); mocks.allowed = true; mocks.gate = undefined;
-    mocks.source = 'https://chinastorebdb.com/product/test'; mocks.load = undefined;
+    mocks.source = 'https://mcmartlimited.com/product/test'; mocks.load = undefined;
     document.querySelectorAll('[data-fb-pixel]').forEach(s => s.remove());
   });
   afterEach(() => { document.querySelectorAll('[data-fb-pixel]').forEach(s => s.remove()); });

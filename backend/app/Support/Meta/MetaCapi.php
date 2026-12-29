@@ -177,7 +177,7 @@ final class MetaCapi
         }
         // Meta's Pixel ID and Dataset ID are the same number, so events always go to the pixel.
         $cfg = ['config' => $config, 'pixel' => $pixel, 'token' => $token,
-            'endpoint' => $pixel, 'site_url' => ($config['site_url'] ?? null) ?: 'https://chinastorebdb.com'];
+            'endpoint' => $pixel, 'site_url' => ($config['site_url'] ?? null) ?: 'https://mcmartlimited.com'];
         $cfg['extras'] = self::extraTargets($config, [$pixel]);
 
         return null;

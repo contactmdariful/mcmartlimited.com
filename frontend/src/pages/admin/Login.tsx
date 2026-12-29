@@ -25,7 +25,7 @@ const AdminLogin = () => {
   const { toast } = useToast();
   const { data: siteInfo } = useSiteInfo();
 
-  const siteName = siteInfo?.name_en || 'ChinaStoreBD';
+  const siteName = siteInfo?.name_en || 'MC Mart';
   const logoUrl = (siteInfo as { square_logo_url?: string; logo_url?: string })?.square_logo_url || (siteInfo as { logo_url?: string })?.logo_url;
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/admin';

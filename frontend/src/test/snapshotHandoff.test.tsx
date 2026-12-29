@@ -23,11 +23,11 @@ describe('snapshot handoff', () => {
   });
 
   it('matches the snapshot canonical against the current path', () => {
-    setCanonical('https://chinastorebdb.com/product/rack');
+    setCanonical('https://mcmartlimited.com/product/rack');
     expect(snapshotMatchesPath(document, '/product/rack')).toBe(true);
     expect(snapshotMatchesPath(document, '/product/rack/')).toBe(true);
     expect(snapshotMatchesPath(document, '/product/other')).toBe(false);
-    setCanonical('https://chinastorebdb.com/');
+    setCanonical('https://mcmartlimited.com/');
     expect(snapshotMatchesPath(document, '/')).toBe(true);
     expect(snapshotMatchesPath(document, '/admin')).toBe(false);
   });
@@ -41,7 +41,7 @@ describe('snapshot handoff', () => {
 
   it('waits for the route chunk and the priority image, bounded by budgets', async () => {
     vi.useFakeTimers();
-    setCanonical('https://chinastorebdb.com/product/rack');
+    setCanonical('https://mcmartlimited.com/product/rack');
     const root = document.createElement('div');
     root.innerHTML = '<main><img fetchpriority="high" src="x.webp"></main>';
     document.body.append(root);
@@ -62,7 +62,7 @@ describe('snapshot handoff', () => {
 
   it('does not wait for a homepage snapshot served on another path', async () => {
     vi.useFakeTimers();
-    setCanonical('https://chinastorebdb.com/');
+    setCanonical('https://mcmartlimited.com/');
     const root = document.createElement('div');
     root.innerHTML = '<img fetchpriority="high" src="banner.jpg">';
     let resolved = false;

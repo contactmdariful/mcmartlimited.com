@@ -21,7 +21,7 @@ async function ctxFor(viewport, opts = {}) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: viewport.width < 800 ? 2 : 1, isMobile: viewport.width < 800, hasTouch: viewport.width < 800, ...opts });
   await ctx.route((url) => new URL(url).origin !== BASE, (r) => r.abort());
   await ctx.route((url) => new URL(url).pathname === '/functions/v1/meta-capi', (r) => r.fulfill({ status: 202, contentType: 'application/json', body: '{"success":true}' }));
-  // Record Clarity calls (the real tag only loads on chinastorebdb.com).
+  // Record Clarity calls (the real tag only loads on mcmartlimited.com).
   await ctx.addInitScript(() => { window.__cl = []; window.clarity = (...a) => window.__cl.push(a); });
   const tab = await ctx.newPage();
   tab.on('pageerror', (e) => problems.push(`PAGE ERROR ${tab.url().replace(BASE, '')} ${String(e.message).slice(0, 200)}`));

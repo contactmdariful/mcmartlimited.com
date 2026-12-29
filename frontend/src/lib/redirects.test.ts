@@ -4,7 +4,7 @@ import { validFrom, validTo } from './redirects';
 describe('redirect address checks', () => {
   it('accepts landing-page links, in any typed form', () => {
     expect(validFrom('/lp/old-stool')).toBe('/lp/old-stool');
-    expect(validFrom('https://chinastorebdb.com/lp/old-stool/?utm=1')).toBe('/lp/old-stool');
+    expect(validFrom('https://mcmartlimited.com/lp/old-stool/?utm=1')).toBe('/lp/old-stool');
     expect(validFrom('lp/summer')).toBe('/lp/summer');
     expect(validFrom('/product/old-stool')).toBeNull();
   });

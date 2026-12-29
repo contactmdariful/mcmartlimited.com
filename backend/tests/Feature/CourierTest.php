@@ -37,7 +37,7 @@ class CourierTest extends TestCase
     private function user(string $role): array
     {
         $id = (string) Str::uuid();
-        $email = $role.'-'.Str::random(6).'@chinastorebdb.com';
+        $email = $role.'-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $id, 'email' => $email, 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => $role]);
         $token = $this->postJson('/auth/v1/token?grant_type=password', ['email' => $email, 'password' => 'Secret123'])->json('access_token');

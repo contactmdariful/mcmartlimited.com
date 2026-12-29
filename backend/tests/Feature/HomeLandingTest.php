@@ -40,7 +40,7 @@ class HomeLandingTest extends TestCase
     private function staff(): array
     {
         $id = (string) Str::uuid();
-        $email = 'admin-'.Str::random(6).'@chinastorebdb.com';
+        $email = 'admin-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $id, 'email' => $email, 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => 'admin']);
         $t = $this->postJson('/auth/v1/token?grant_type=password', ['email' => $email, 'password' => 'Secret123'])->json('access_token');
@@ -112,7 +112,7 @@ class HomeLandingTest extends TestCase
         $id = $this->page('rack', 'published', $p);
         DB::table('landing_settings')->insert(['key' => 'home', 'value' => json_encode(['page_id' => $id]), 'updated_at' => now()]);
 
-        $r = $this->get('https://chinastorebdb.com/?utm_source=facebook&fbclid=IwAR_Ab-1')->assertOk();
+        $r = $this->get('https://mcmartlimited.com/?utm_source=facebook&fbclid=IwAR_Ab-1')->assertOk();
         $this->assertStringContainsString('window.__zbPixel="1709214137264760";', $r->getContent());
         $this->assertMatchesRegularExpression('#window.__zbView=\{"id":"'.$p.'","name":"Rack","price":2999(\.0)?,"path":"/"\};#', $r->getContent());
         $cookie = collect($r->headers->getCookies())->first(fn ($c) => $c->getName() === '_fbc');

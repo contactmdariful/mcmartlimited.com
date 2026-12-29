@@ -99,7 +99,7 @@ final class Courier extends EdgeFunction
         $items = is_string($orderId) ? DB::table('order_items')->where('order_id', $orderId)->get(['product_name', 'quantity']) : collect();
         $body['order_number'] = is_string($orderId) ? DB::table('orders')->where('id', $orderId)->value('order_number') : null;
         $body['quantity'] = max(1, (int) $items->sum('quantity'));
-        $body['description'] = mb_substr($items->map(fn ($i) => $i->product_name.' x'.$i->quantity)->implode(', '), 0, 250) ?: 'ChinaStoreBD Items';
+        $body['description'] = mb_substr($items->map(fn ($i) => $i->product_name.' x'.$i->quantity)->implode(', '), 0, 250) ?: 'MC Mart Items';
         $body['location'] = is_array($body['location'] ?? null) ? $body['location'] : [];
         $body['order_id'] = $orderId;
         foreach (['recipient_name', 'recipient_phone', 'recipient_address', 'amount_to_collect'] as $k) {

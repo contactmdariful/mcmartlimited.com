@@ -17,7 +17,7 @@ class GoTrueTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function supabaseUser(string $email = 'admin@chinastorebdb.com', string $password = 'Secret123'): User
+    private function supabaseUser(string $email = 'admin@mcmartlimited.com', string $password = 'Secret123'): User
     {
         $hash = '$2a$'.substr(password_hash($password, PASSWORD_BCRYPT, ['cost' => 4]), 4);
         $id = (string) Str::uuid();
@@ -27,7 +27,7 @@ class GoTrueTest extends TestCase
         return User::findOrFail($id);
     }
 
-    private function signIn(string $email = 'admin@chinastorebdb.com', string $password = 'Secret123')
+    private function signIn(string $email = 'admin@mcmartlimited.com', string $password = 'Secret123')
     {
         return $this->postJson('/auth/v1/token?grant_type=password', ['email' => $email, 'password' => $password]);
     }
@@ -42,7 +42,7 @@ class GoTrueTest extends TestCase
     public function test_sign_in_returns_a_supabase_session_with_a_decodable_jwt(): void
     {
         $u = $this->supabaseUser();
-        $res = $this->signIn('Admin@chinastorebdb.com')->assertOk()
+        $res = $this->signIn('Admin@mcmartlimited.com')->assertOk()
             ->assertJsonStructure(['access_token', 'token_type', 'expires_in', 'expires_at', 'refresh_token',
                 'user' => ['id', 'aud', 'role', 'email', 'app_metadata', 'user_metadata', 'created_at']])
             ->assertJsonPath('token_type', 'bearer')
@@ -52,7 +52,7 @@ class GoTrueTest extends TestCase
         $claims = Jwt::decode($res->json('access_token'), GoTrue::secret());
         $this->assertSame($u->id, $claims['sub']);
         $this->assertSame('authenticated', $claims['role']);
-        $this->assertSame('admin@chinastorebdb.com', $claims['email']);
+        $this->assertSame('admin@mcmartlimited.com', $claims['email']);
         $this->assertNotEmpty($claims['session_id']);
 
         // the imported $2a$ hash was upgraded
@@ -62,29 +62,29 @@ class GoTrueTest extends TestCase
     public function test_wrong_credentials_use_the_gotrue_error_shape(): void
     {
         $this->supabaseUser();
-        $this->signIn('admin@chinastorebdb.com', 'nope')->assertStatus(400)
+        $this->signIn('admin@mcmartlimited.com', 'nope')->assertStatus(400)
             ->assertExactJson(['code' => 400, 'error_code' => 'invalid_credentials', 'msg' => 'Invalid login credentials']);
-        $this->signIn('ghost@chinastorebdb.com', 'nope')->assertStatus(400)->assertJsonPath('error_code', 'invalid_credentials');
+        $this->signIn('ghost@mcmartlimited.com', 'nope')->assertStatus(400)->assertJsonPath('error_code', 'invalid_credentials');
     }
 
     public function test_banned_and_rate_limited(): void
     {
         $u = $this->supabaseUser();
         for ($i = 0; $i < 8; $i++) {
-            $this->signIn('admin@chinastorebdb.com', 'bad');
+            $this->signIn('admin@mcmartlimited.com', 'bad');
         }
         $this->signIn()->assertStatus(429);
 
-        $v = $this->supabaseUser('banned@chinastorebdb.com');
+        $v = $this->supabaseUser('banned@mcmartlimited.com');
         DB::table('users')->where('id', $v->id)->update(['banned_until' => now()->addYear()]);
-        $this->signIn('banned@chinastorebdb.com')->assertStatus(400);
+        $this->signIn('banned@mcmartlimited.com')->assertStatus(400);
     }
 
     public function test_get_user_and_anon(): void
     {
         $this->supabaseUser();
         $token = $this->signIn()->json('access_token');
-        $this->getJson('/auth/v1/user', $this->as($token))->assertOk()->assertJsonPath('email', 'admin@chinastorebdb.com');
+        $this->getJson('/auth/v1/user', $this->as($token))->assertOk()->assertJsonPath('email', 'admin@mcmartlimited.com');
         $this->getJson('/auth/v1/user', $this->as('sb_publishable_xxx'))->assertStatus(403);
         $this->getJson('/auth/v1/user', $this->as('a.b.c'))->assertStatus(403);
     }
@@ -148,7 +148,7 @@ class GoTrueTest extends TestCase
         $this->putJson('/auth/v1/user', ['password' => 'NewSecret456'], $this->as($laptop))->assertOk();
         $this->getJson('/auth/v1/user', $this->as($phone))->assertStatus(403);
         $this->getJson('/auth/v1/user', $this->as($laptop))->assertOk();
-        $this->signIn('admin@chinastorebdb.com', 'NewSecret456')->assertOk();
+        $this->signIn('admin@mcmartlimited.com', 'NewSecret456')->assertOk();
         $this->putJson('/auth/v1/user', ['password' => '123'], $this->as($laptop))->assertStatus(422);
     }
 

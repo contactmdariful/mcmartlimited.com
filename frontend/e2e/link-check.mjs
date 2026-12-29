@@ -3,11 +3,11 @@
  * internal link (menus, footer, product cards, policy pages), and reports pages that show the 404
  * page, throw errors, or have failing API calls or images. Outside hosts are blocked in the browser
  * (no Pixel); outside links found on pages are listed and checked with a plain request.
- *   BASE=https://chinastorebdb.com MAX=400 node e2e/link-check.mjs
+ *   BASE=https://mcmartlimited.com MAX=400 node e2e/link-check.mjs
  */
 import { chromium } from 'playwright';
 
-const BASE = process.env.BASE || 'https://chinastorebdb.com';
+const BASE = process.env.BASE || 'https://mcmartlimited.com';
 const MAX = Number(process.env.MAX || 400);
 const origin = new URL(BASE).origin;
 const norm = (href) => {

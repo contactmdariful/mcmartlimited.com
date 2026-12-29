@@ -2,7 +2,7 @@ import {beforeEach,describe,expect,it,vi} from 'vitest';
 const state=vi.hoisted(()=>({allowed:true,matching:true,invoke:vi.fn(async(..._args:unknown[])=>({data:{},error:null})),changed:undefined as (()=>void)|undefined}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{functions:{invoke:state.invoke}}}));
 vi.mock('./metaConsent',()=>({advertisingAllowed:async()=>state.allowed,matchingChoice:()=>state.matching,currentMetaSession:()=>({capability:'a'.repeat(64),evidence:{matching:true}}),configureMetaConsent:vi.fn(),syncMetaConsent:vi.fn(),observeMetaConsent:(cb:()=>void)=>{state.changed=cb;return ()=>{};}}));
-vi.mock('./metaPolicy',async load=>({...await load<typeof import('./metaPolicy')>(),productionUrl:(s:unknown)=>String(s).startsWith('https://chinastorebdb.com/')?String(s).split('?')[0]:'https://chinastorebdb.com/product/rack'}));
+vi.mock('./metaPolicy',async load=>({...await load<typeof import('./metaPolicy')>(),productionUrl:(s:unknown)=>String(s).startsWith('https://mcmartlimited.com/')?String(s).split('?')[0]:'https://mcmartlimited.com/product/rack'}));
 vi.mock('./metaPixelLoader',()=>({scheduleMetaPixelLoad:()=>()=>{}}));
 const customer={name:'Mary Jane Smith',phone:'01712345678',address:'Synthetic street, Cumilla',shippingZone:'outside_dhaka'};
 describe('browser matching precedes event dispatch',()=>{
@@ -10,15 +10,15 @@ describe('browser matching precedes event dispatch',()=>{
  async function pixel(){const m=await import('./metaPixel');m.setMetaConfig({pixel_id:'1111111111111111',browser_pixel_enabled:true,server_capi_enabled:true,debug_enabled:false,phase2_enabled:true});return m;}
  it('valid submission initializes normalized matching BEFORE CheckoutFormComplete and OrderPlaced',async()=>{
   const p=await pixel();
-  await p.trackMetaEvent('CheckoutFormComplete',{}, {eventId:'cfc_synthetic_123456',customer,eventSourceUrl:'https://chinastorebdb.com/product/rack'});
-  await p.trackSavedOrder({orderId:'synthetic',orderNumber:'172',total:3499,customer,sourceUrl:'https://chinastorebdb.com/product/rack'});
+  await p.trackMetaEvent('CheckoutFormComplete',{}, {eventId:'cfc_synthetic_123456',customer,eventSourceUrl:'https://mcmartlimited.com/product/rack'});
+  await p.trackSavedOrder({orderId:'synthetic',orderNumber:'172',total:3499,customer,sourceUrl:'https://mcmartlimited.com/product/rack'});
   const q=window.fbq.queue;const init=q.findIndex(e=>e[0]==='init'&&(e[2] as Record<string,unknown>)?.ph==='8801712345678');
   expect(init).toBeGreaterThan(-1);
   expect(q[init][2]).toMatchObject({ph:'8801712345678',fn:'mary',ln:'smith',ct:'cumilla',st:'chattogram',country:'bd',external_id:expect.any(String)});
   expect(q.findIndex(e=>e[1]==='CheckoutFormComplete')).toBeGreaterThan(init);
   expect(q.findIndex(e=>e[1]==='OrderPlaced')).toBeGreaterThan(init);
   const body=state.invoke.mock.calls[0]?.[1] as unknown as {body:Record<string,unknown>};
-  expect(body.body).toMatchObject({event_id:'cfc_synthetic_123456',matching_fields:{ph:'8801712345678',ct:'cumilla'},event_source_url:'https://chinastorebdb.com/product/rack'});
+  expect(body.body).toMatchObject({event_id:'cfc_synthetic_123456',matching_fields:{ph:'8801712345678',ct:'cumilla'},event_source_url:'https://mcmartlimited.com/product/rack'});
   expect(state.invoke).toHaveBeenCalledTimes(1); // server OrderPlaced belongs only to durable outbox
  });
  it('returning customer hashes initialize ViewContent, AddToCart and InitiateCheckout',async()=>{

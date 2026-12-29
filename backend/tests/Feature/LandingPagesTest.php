@@ -14,7 +14,7 @@ class LandingPagesTest extends TestCase
     private function staff(): array
     {
         $id = (string) Str::uuid();
-        $email = 'admin-'.Str::random(6).'@chinastorebdb.com';
+        $email = 'admin-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $id, 'email' => $email, 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => 'admin']);
         $t = $this->postJson('/auth/v1/token?grant_type=password', ['email' => $email, 'password' => 'Secret123'])->json('access_token');
@@ -77,7 +77,7 @@ class LandingPagesTest extends TestCase
     private function staffWithRole(string $role): array
     {
         $id = (string) Str::uuid();
-        $email = $role.'-'.Str::random(6).'@chinastorebdb.com';
+        $email = $role.'-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $id, 'email' => $email, 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => $role]);
         $t = $this->postJson('/auth/v1/token?grant_type=password', ['email' => $email, 'password' => 'Secret123'])->json('access_token');
@@ -171,10 +171,10 @@ class LandingPagesTest extends TestCase
         DB::table('customers')->insert(['id' => $cust, 'name' => 'R', 'phone' => '01712345678']);
         $mk = fn (string $url, string $status, float $total) => DB::table('orders')->insert(['id' => (string) Str::uuid(), 'customer_id' => $cust, 'order_number' => (string) random_int(10000, 99999),
             'status' => $status, 'customer_name' => 'R', 'customer_phone' => '8801712345678', 'customer_address' => 'Dhaka', 'subtotal' => $total, 'shipping_cost' => 0, 'total' => $total, 'meta_landing_url' => $url]);
-        $mk('https://chinastorebdb.com/lp/honey?utm_source=fb', 'pending', 500);
-        $mk('https://chinastorebdb.com/lp/honey', 'delivered', 700);
-        $mk('https://chinastorebdb.com/lp/honey', 'cancelled', 300);
-        $mk('https://chinastorebdb.com/lp/honey-offer', 'pending', 900);
+        $mk('https://mcmartlimited.com/lp/honey?utm_source=fb', 'pending', 500);
+        $mk('https://mcmartlimited.com/lp/honey', 'delivered', 700);
+        $mk('https://mcmartlimited.com/lp/honey', 'cancelled', 300);
+        $mk('https://mcmartlimited.com/lp/honey-offer', 'pending', 900);
 
         $rows = collect($this->lp(['action' => 'stats', 'days' => 30], $h)->assertOk()->json('pages'))->keyBy('slug');
         $this->assertSame(3, $rows['honey']['orders']);

@@ -624,13 +624,7 @@ const Checkout = () => {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 bg-background rounded-lg p-3 border border-border">
-                  <Phone className="h-4 w-4 text-primary shrink-0" />
-                  <span className="text-sm text-muted-foreground">জরুরি প্রয়োজনে কল করুন:</span>
-                  <a href="tel:01344519200" className="text-sm font-semibold text-primary hover:underline">
-                    ০১৩৪৪৫১৯২০০
-                  </a>
-                </div>
+                
               </div>
             )}
 

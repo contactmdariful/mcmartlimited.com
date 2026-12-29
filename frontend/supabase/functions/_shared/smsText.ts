@@ -1,6 +1,6 @@
 // Single source for every SMS text: each builder tries richer variants first and
-// returns the first that fits ONE segment. Every message ends with "chinastorebdb.com".
-export const SMS_SITE = 'chinastorebdb.com';
+// returns the first that fits ONE segment. Every message ends with "mcmartlimited.com".
+export const SMS_SITE = 'mcmartlimited.com';
 const GSM_BASIC = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
 const GSM_EXT = "^{}\\[~]|€\f";
 

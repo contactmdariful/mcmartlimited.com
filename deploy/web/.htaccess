@@ -1,4 +1,4 @@
-# ChinaStoreBD on cPanel: the React build is served as static files; the Supabase-compatible API
+# MC Mart on cPanel: the React build is served as static files; the Supabase-compatible API
 # paths go to Laravel (index.php); every other path is a React page (index.html).
 DirectoryIndex index.php index.html
 

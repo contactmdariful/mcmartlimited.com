@@ -18,7 +18,7 @@ class MetaEventLogTest extends TestCase
     private function admin(): array
     {
         $id = (string) Str::uuid();
-        $email = 'meta-'.Str::random(6).'@chinastorebdb.com';
+        $email = 'meta-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $id, 'email' => $email, 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => 'super_admin']);
         $this->flushHeaders();
@@ -33,9 +33,9 @@ class MetaEventLogTest extends TestCase
         TableMeta::flush();
         $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-10 05:30:00', 'UTC')); // 11:30 Dhaka
         MetaEventLog::write([
-            ['event_name' => 'PageView', 'event_id' => 'a', 'event_source_url' => 'https://chinastorebdb.com/product/rack?utm_source=fb',
+            ['event_name' => 'PageView', 'event_id' => 'a', 'event_source_url' => 'https://mcmartlimited.com/product/rack?utm_source=fb',
                 'user_data' => ['fbc' => 'fb.1.1765000000000.x', 'client_ip_address' => '2400:c600::1']],
-            ['event_name' => 'ViewContent', 'event_id' => 'b', 'event_source_url' => 'https://chinastorebdb.com/product/rack'],
+            ['event_name' => 'ViewContent', 'event_id' => 'b', 'event_source_url' => 'https://mcmartlimited.com/product/rack'],
         ], 'browser', true, 200);
         MetaEventLog::write([['event_name' => 'ViewContent', 'event_id' => 'c']], 'browser', false, 400);
         $this->assertSame('/product/rack', DB::table('meta_event_log')->where('event_id', 'a')->value('event_url'));
@@ -58,8 +58,8 @@ class MetaEventLogTest extends TestCase
 
     public function test_event_url_keeps_only_the_ads_own_tags(): void
     {
-        $this->assertSame('https://chinastorebdb.com/product/rack?utm_campaign=test_dec&utm_content=v_a&fbclid=IwAR1',
-            OrderEffects::sourceUrl('https://chinastorebdb.com/product/rack?utm_campaign=test_dec&phone=0171&utm_content=v_a&fbclid=IwAR1&name=x'));
-        $this->assertSame('https://chinastorebdb.com/checkout', OrderEffects::sourceUrl('https://chinastorebdb.com/checkout?phone=1'));
+        $this->assertSame('https://mcmartlimited.com/product/rack?utm_campaign=test_dec&utm_content=v_a&fbclid=IwAR1',
+            OrderEffects::sourceUrl('https://mcmartlimited.com/product/rack?utm_campaign=test_dec&phone=0171&utm_content=v_a&fbclid=IwAR1&name=x'));
+        $this->assertSame('https://mcmartlimited.com/checkout', OrderEffects::sourceUrl('https://mcmartlimited.com/checkout?phone=1'));
     }
 }

@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 /** Port of supabase/functions/generate-sitemap. Also served at /sitemap.xml (the address robots.txt names). */
 final class GenerateSitemap extends EdgeFunction
 {
-    private const SITE = 'https://chinastorebdb.com';
+    private const SITE = 'https://mcmartlimited.com';
 
     public function handle(Request $request, string $subpath): Response
     {

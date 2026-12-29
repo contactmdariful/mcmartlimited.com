@@ -12,7 +12,7 @@ const id = '11111111-1111-4111-8111-111111111111';
 const now = Date.now();
 const fixture = { name: 'Mary Jane Smith', phone: '০১৭১২৩৪৫৬৭৮', address: 'Synthetic road, Cumilla', shippingZone: 'outside_dhaka' };
 const visitor = { external_id: 'synthetic-device', fbp: `fb.1.${now - 2000}.123456789`, fbc: `fb.1.${now - 1000}.test123` };
-const source = 'https://chinastorebdb.com/product/synthetic-rack';
+const source = 'https://mcmartlimited.com/product/synthetic-rack';
 const plain = { ...normalizeCustomer(fixture), external_id: visitor.external_id };
 const order = { id, customer_name: fixture.name, customer_phone: fixture.phone, customer_address: fixture.address,
   shipping_zone: fixture.shippingZone, device_id: visitor.external_id, customer_id: 'synthetic-customer',
@@ -84,8 +84,8 @@ describe('isolated current-sender compatibility rules', () => {
   });
   it('keeps the real product path while stripping contact query/fragments', () => {
     expect(helpers.sourceUrl(source + '?phone=private#name')).toBe(source);
-    expect(helpers.sourceUrl('https://chinastorebdb.com.evil.invalid/checkout')).toBeUndefined();
-    expect(helpers.sourceUrl('https://chinastorebdb.com/admin/orders')).toBeUndefined();
+    expect(helpers.sourceUrl('https://mcmartlimited.com.evil.invalid/checkout')).toBeUndefined();
+    expect(helpers.sourceUrl('https://mcmartlimited.com/admin/orders')).toBeUndefined();
   });
   it('limits optional snapshot writes to the three existing attribution fields', () => {
     expect(helpers.checkoutSnapshot({ meta_context: { event_source_url: source, click_observed_at: now - 1000 }, status: 'shipped', total: 1 }, order.meta_client_user_agent)).toEqual({

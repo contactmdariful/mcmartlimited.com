@@ -33,7 +33,7 @@ class BrandIconTest extends TestCase
         imagepng($im);
         Storage::disk('public')->put('branding/favicon/favicon-1.png', (string) ob_get_clean());
         DB::table('site_settings')->insert(['id' => (string) Str::uuid(), 'key' => 'site_info',
-            'value' => json_encode(['name_en' => 'Zabely', 'favicon_url' => 'https://chinastorebdb.com/storage/v1/object/public/branding/favicon/favicon-1.png'])]);
+            'value' => json_encode(['name_en' => 'Zabely', 'favicon_url' => 'https://mcmartlimited.com/storage/v1/object/public/branding/favicon/favicon-1.png'])]);
 
         $this->assertSame([192, 192, 'image/png'], $this->dims($this->get('/favicon.png')->assertOk()));
         $this->assertSame([180, 180, 'image/png'], $this->dims($this->get('/apple-touch-icon.png')->assertOk()));

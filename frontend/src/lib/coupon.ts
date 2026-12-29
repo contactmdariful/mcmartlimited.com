@@ -1,5 +1,5 @@
 /**
- * Coupon from an ad or message link (chinastorebdb.com/product/x?coupon=EID10). Kept for this visit (also when the
+ * Coupon from an ad or message link (mcmartlimited.com/product/x?coupon=EID10). Kept for this visit (also when the
  * browser blocks storage); the checkout shows what it takes off and the server checks it again at order time.
  */
 const KEY = 'zb_coupon_v1';

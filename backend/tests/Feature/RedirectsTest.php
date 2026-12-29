@@ -91,7 +91,7 @@ class RedirectsTest extends TestCase
 
     public function test_normalize_handles_encoded_slugs_and_trailing_slashes(): void
     {
-        $this->assertSame('/lp/শু র্যাক', Redirects::normalize('https://chinastorebdb.com/lp/'.rawurlencode('শু র্যাক').'/?a=1'));
+        $this->assertSame('/lp/শু র্যাক', Redirects::normalize('https://mcmartlimited.com/lp/'.rawurlencode('শু র্যাক').'/?a=1'));
         $this->assertSame('/lp/x', Redirects::normalize('lp/x/'));
     }
 }

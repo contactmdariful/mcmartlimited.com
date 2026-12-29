@@ -173,7 +173,7 @@ final class OrderEffects
         return $at > 0 && $at <= $nowMs && $nowMs - $at < 90 * 86_400_000 ? $input : null;
     }
 
-    /** https://chinastorebdb.com page URL without query/fragment, never admin/account/dashboard. */
+    /** https://mcmartlimited.com page URL without query/fragment, never admin/account/dashboard. */
     public static function sourceUrl(mixed $value): ?string
     {
         $raw = self::text($value, 2048) ?? '';
@@ -182,7 +182,7 @@ final class OrderEffects
             return null;
         }
         $host = strtolower($u['host']);
-        if (strtolower($u['scheme']) !== 'https' || ! in_array($host, ['chinastorebdb.com', 'www.chinastorebdb.com'], true)
+        if (strtolower($u['scheme']) !== 'https' || ! in_array($host, ['mcmartlimited.com', 'www.mcmartlimited.com'], true)
             || isset($u['user']) || isset($u['pass']) || isset($u['port'])) {
             return null;
         }

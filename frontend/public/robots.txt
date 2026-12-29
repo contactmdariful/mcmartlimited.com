@@ -117,4 +117,4 @@ User-agent: Google-Extended
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://chinastorebdb.com/sitemap.xml
+Sitemap: https://mcmartlimited.com/sitemap.xml

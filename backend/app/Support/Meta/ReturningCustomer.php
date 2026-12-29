@@ -26,7 +26,7 @@ final class ReturningCustomer
         if (! preg_match('/^[0-9a-f-]{36}$/i', $customerId)) {
             return null;
         }
-        $domain = in_array(strtolower($host), ['chinastorebdb.com', 'www.chinastorebdb.com'], true) ? 'chinastorebdb.com' : null;
+        $domain = in_array(strtolower($host), ['mcmartlimited.com', 'www.mcmartlimited.com'], true) ? 'mcmartlimited.com' : null;
 
         return Cookie::create(self::COOKIE, $customerId.'.'.self::sign($customerId), time() + self::DAYS * 86400, '/', $domain, true, true, true, 'lax');
     }

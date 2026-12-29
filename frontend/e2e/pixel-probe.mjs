@@ -2,11 +2,11 @@
  * What the live storefront sends to Meta, without sending anything: the Pixel's facebook.com/tr hits
  * and our /functions/v1/meta-capi calls are intercepted and answered locally. Lists every outside
  * host the pages contact. Opens home → product → "Buy Now" (checkout opens) → fills the form (no submit).
- *   BASE=https://chinastorebdb.com node e2e/pixel-probe.mjs
+ *   BASE=https://mcmartlimited.com node e2e/pixel-probe.mjs
  */
 import { chromium } from 'playwright';
 
-const BASE = process.env.BASE || 'https://chinastorebdb.com';
+const BASE = process.env.BASE || 'https://mcmartlimited.com';
 const origin = new URL(BASE).origin;
 const browser = await chromium.launch({ args: ['--disable-blink-features=AutomationControlled'] });
 const ctx = await browser.newContext({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'bn-BD', timezoneId: 'Asia/Dhaka' });

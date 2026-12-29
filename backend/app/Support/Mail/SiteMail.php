@@ -73,7 +73,7 @@ final class SiteMail
             'username' => (string) ($saved['username'] ?? ''),
             'has_password' => self::get('password_enc') !== null,
             'from_address' => (string) ($saved['from_address'] ?? ''),
-            'from_name' => (string) ($saved['from_name'] ?? 'ChinaStoreBD'),
+            'from_name' => (string) ($saved['from_name'] ?? 'MC Mart'),
             'reply_to' => (string) ($saved['reply_to'] ?? ''),
             'daily_limit' => max(1, min(2000, (int) ($saved['daily_limit'] ?? 200))),
             'alert_emails' => $alerts,

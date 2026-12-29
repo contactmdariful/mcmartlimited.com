@@ -41,17 +41,17 @@ class RecoveryController extends Controller
             DB::table('password_reset_tokens')->upsert([['email' => $email, 'token' => hash('sha256', $token), 'created_at' => now('UTC')]], ['email'], ['token', 'created_at']);
             $link = rtrim((string) config('app.url'), '/').'/auth/v1/verify?'.http_build_query(['token' => $token, 'type' => 'recovery',
                 'redirect_to' => self::safeRedirect($request->query('redirect_to'))]);
-            $text = "ChinaStoreBD — reset your password\n\nOpen this link to choose a new password (valid for one hour, works once):\n\n$link\n\n"
+            $text = "MC Mart — reset your password\n\nOpen this link to choose a new password (valid for one hour, works once):\n\n$link\n\n"
                 ."If you did not ask for this, ignore this e-mail; your password stays the same.\n\n"
                 ."পাসওয়ার্ড রিসেট করতে উপরের লিংকটি খুলুন (১ ঘণ্টা কার্যকর)। আপনি অনুরোধ না করে থাকলে এই ইমেইলটি উপেক্ষা করুন।";
             try {
                 // The shop's own SMTP account when e-mail is switched on in Settings, else the server's default mailer.
                 if (\App\Support\Mail\SiteMail::ready()) {
-                    if (($err = \App\Support\Mail\SiteMail::sendNow($user->email, 'Reset your ChinaStoreBD password', $text)) !== null) {
+                    if (($err = \App\Support\Mail\SiteMail::sendNow($user->email, 'Reset your MC Mart password', $text)) !== null) {
                         throw new \RuntimeException($err);
                     }
                 } else {
-                    Mail::raw($text, fn ($m) => $m->to($user->email)->subject('Reset your ChinaStoreBD password'));
+                    Mail::raw($text, fn ($m) => $m->to($user->email)->subject('Reset your MC Mart password'));
                 }
             } catch (\Throwable $e) {
                 Log::error('AUTH_RECOVER_MAIL', ['error' => $e->getMessage()]);
@@ -85,11 +85,11 @@ class RecoveryController extends Controller
             'expires_in' => $s['expires_in'], 'refresh_token' => $s['refresh_token'], 'token_type' => 'bearer', 'type' => 'recovery']), 303);
     }
 
-    /** Only back to this site (the domain in APP_URL, or chinastorebdb.com); anything else goes to the site root. */
+    /** Only back to this site (the domain in APP_URL, or mcmartlimited.com); anything else goes to the site root. */
     public static function safeRedirect(mixed $url): string
     {
         $site = rtrim((string) config('app.url'), '/');
-        $allowed = array_filter([parse_url($site, PHP_URL_HOST), 'chinastorebdb.com', 'www.chinastorebdb.com']);
+        $allowed = array_filter([parse_url($site, PHP_URL_HOST), 'mcmartlimited.com', 'www.mcmartlimited.com']);
         if (is_string($url) && ($u = parse_url($url)) && isset($u['scheme'], $u['host'])
             && in_array(strtolower($u['scheme']), ['https', 'http'], true) && in_array(strtolower($u['host']), $allowed, true)
             && ! isset($u['user']) && ! isset($u['pass'])) {

@@ -1,4 +1,4 @@
-# Cache-Control policy for LiteSpeed / Apache-compatible hosts (chinastorebdb.com).
+# Cache-Control policy for LiteSpeed / Apache-compatible hosts (mcmartlimited.com).
 #
 # The Lovable / Netlify `public/_headers` file is only honored by Lovable's
 # managed hosting. Production is served through LiteSpeed which reads

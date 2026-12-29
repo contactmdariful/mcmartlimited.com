@@ -64,7 +64,7 @@ export const useSiteInfo = () =>
   useSiteSetting<SiteInfo>(
     'site_info',
     {
-      name_en: 'ChinaStoreBD',
+      name_en: 'MC Mart',
       name_bn: 'জাবেলি',
       phone: '',
       email: '',

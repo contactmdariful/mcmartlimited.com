@@ -46,7 +46,7 @@ Route::get('/', [\App\Http\Controllers\LandingPageController::class, 'home']);
 // Landing pages: the app shell plus the early tracking hints (see the controller).
 Route::get('lp/{slug}', [\App\Http\Controllers\LandingPageController::class, 'show'])->where('slug', '[^/]+');
 
-// robots.txt names https://chinastorebdb.com/sitemap.xml.
+// robots.txt names https://mcmartlimited.com/sitemap.xml.
 Route::get('sitemap.xml', fn () => response(\App\Functions\GenerateSitemap::xml(), 200, ['Content-Type' => 'application/xml', 'Cache-Control' => 'public, max-age=3600']));
 
 // Site icons from Admin → Settings → Branding (see BrandIconController)

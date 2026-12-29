@@ -25,15 +25,15 @@ export function visitorContext(now = Date.now()): Record<string, string | number
     if (saved) { try { localStorage.setItem('zb_fbclid', JSON.stringify(saved)); } catch { /* memory fallback */ } }
     const derived = saved ? `fb.1.${saved.at}.${saved.id}` : undefined;
     const fbc = derived || validBrowserId(readMetaCookie('_fbc'), now);
-    if (derived && window.location.protocol === 'https:' && ['chinastorebdb.com', 'www.chinastorebdb.com'].includes(window.location.hostname)) {
-      try { document.cookie = `_fbc=${derived}; Max-Age=7776000; Path=/; Domain=chinastorebdb.com; SameSite=Lax; Secure`; } catch { /* CAPI still works without cookies */ }
+    if (derived && window.location.protocol === 'https:' && ['mcmartlimited.com', 'www.mcmartlimited.com'].includes(window.location.hostname)) {
+      try { document.cookie = `_fbc=${derived}; Max-Age=7776000; Path=/; Domain=mcmartlimited.com; SameSite=Lax; Secure`; } catch { /* CAPI still works without cookies */ }
     }
     // The deferred Pixel has not necessarily created _fbp yet. Establish one shared
     // browser ID before either copy is sent so CAPI and Pixel see the same visitor.
     const fbp = validBrowserId(readMetaCookie('_fbp'), now) || validBrowserId(fbpMemory, now) || `fb.1.${now}.${Math.floor(Math.random()*1e10)}`;
     fbpMemory = fbp;
-    if(window.location.protocol==='https:'&&['chinastorebdb.com','www.chinastorebdb.com'].includes(window.location.hostname)){
-      try{document.cookie=`_fbp=${fbp}; Max-Age=7776000; Path=/; Domain=chinastorebdb.com; SameSite=Lax; Secure`;}catch{/* memory fallback */}
+    if(window.location.protocol==='https:'&&['mcmartlimited.com','www.mcmartlimited.com'].includes(window.location.hostname)){
+      try{document.cookie=`_fbp=${fbp}; Max-Age=7776000; Path=/; Domain=mcmartlimited.com; SameSite=Lax; Secure`;}catch{/* memory fallback */}
     }
     visitorDeviceMemory ||= getDeviceId();
     return { external_id: visitorDeviceMemory, fbp, ...(fbc ? { fbc } : {}), ...(saved ? { fbclid: saved.id, click_observed_at: saved.at } : {}) };
@@ -43,5 +43,5 @@ export function clearVisitorContext() {
   clickMemory = null;
   fbpMemory = undefined;
   try { localStorage.removeItem('zb_fbclid'); } catch { /* optional */ }
-  try { document.cookie = '_fbc=; Max-Age=0; Path=/; Domain=chinastorebdb.com; SameSite=Lax; Secure'; } catch { /* optional */ }
+  try { document.cookie = '_fbc=; Max-Age=0; Path=/; Domain=mcmartlimited.com; SameSite=Lax; Secure'; } catch { /* optional */ }
 }

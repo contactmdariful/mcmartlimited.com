@@ -42,7 +42,7 @@ class CourierHistoryTest extends TestCase
     private function staff(): array
     {
         $id = (string) Str::uuid();
-        $email = 'staff-'.Str::random(6).'@chinastorebdb.com';
+        $email = 'staff-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $id, 'email' => $email, 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => 'staff']);
         $token = $this->postJson('/auth/v1/token?grant_type=password', ['email' => $email, 'password' => 'Secret123'])->json('access_token');

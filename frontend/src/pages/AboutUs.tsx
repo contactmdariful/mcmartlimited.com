@@ -37,7 +37,7 @@ const AboutUs = () => {
   const { data: footerSettings } = useFooterSettings();
   const { data: siteInfo } = useSiteInfo();
 
-  const siteName = siteInfo?.name_en || 'ChinaStoreBD';
+  const siteName = siteInfo?.name_en || 'MC Mart';
   const title = page?.title_en || 'About Us';
   const content = page?.content_en ? DOMPurify.sanitize(page.content_en) : '';
 

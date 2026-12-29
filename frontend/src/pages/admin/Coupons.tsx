@@ -27,7 +27,7 @@ const empty: Form = { code: '', discount_type: 'percent', value: '', min_subtota
 const toLocal = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 6 * 3600_000).toISOString().slice(0, 16) : '');
 const fromLocal = (v: string) => (v ? `${v}:00+06:00` : null);
 
-/** Coupons for ad links: chinastorebdb.com/product/…?coupon=CODE applies the code at checkout. */
+/** Coupons for ad links: mcmartlimited.com/product/…?coupon=CODE applies the code at checkout. */
 export default function Coupons() {
   const qc = useQueryClient();
   const [form, setForm] = useState<Form | null>(null);

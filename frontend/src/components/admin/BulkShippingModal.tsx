@@ -133,7 +133,7 @@ const BulkShippingModal = ({
               recipient_phone: order.customer_phone,
               recipient_address: order.customer_address,
               amount_to_collect: Number(order.total),
-              item_description: itemDescriptions || 'ChinaStoreBD Items',
+              item_description: itemDescriptions || 'MC Mart Items',
               special_instruction: customerNote(order.notes) || undefined,
             },
             {

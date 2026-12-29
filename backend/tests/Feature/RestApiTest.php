@@ -58,7 +58,7 @@ class RestApiTest extends TestCase
     private function staff(string $role = 'staff'): array
     {
         $uid = (string) Str::uuid();
-        $email = $role.'-'.Str::random(6).'@chinastorebdb.com';
+        $email = $role.'-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $uid, 'email' => $email, 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $uid, 'role' => $role]);
         $this->flushHeaders();
@@ -212,8 +212,8 @@ class RestApiTest extends TestCase
     {
         $h = $this->staff();
         $this->withHeaders($h + ['Prefer' => 'resolution=merge-duplicates,return=representation'])
-            ->postJson($this->q('site_settings', ['on_conflict' => 'key', 'select' => 'key,value']), ['key' => 'site_info', 'value' => ['name' => 'ChinaStoreBD']])
-            ->assertStatus(201)->assertExactJson([['key' => 'site_info', 'value' => ['name' => 'ChinaStoreBD']]]);
+            ->postJson($this->q('site_settings', ['on_conflict' => 'key', 'select' => 'key,value']), ['key' => 'site_info', 'value' => ['name' => 'MC Mart']])
+            ->assertStatus(201)->assertExactJson([['key' => 'site_info', 'value' => ['name' => 'MC Mart']]]);
         $this->assertSame(2, DB::table('site_settings')->count());
 
         $this->withHeaders($h + ['Prefer' => 'return=representation'])->deleteJson($this->q('product_images', ['image_url' => 'eq.c.jpg']))

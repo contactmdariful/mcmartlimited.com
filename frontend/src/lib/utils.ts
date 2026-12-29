@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const PRODUCTION_ORIGIN = "https://chinastorebdb.com";
+const PRODUCTION_ORIGIN = "https://mcmartlimited.com";
 
 const SANDBOX_HOST_PATTERNS = [
   /\.lovableproject\.com$/i,

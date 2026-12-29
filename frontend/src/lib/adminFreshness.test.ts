@@ -4,7 +4,7 @@ import { isBackendWrite } from './adminFreshness';
 describe('isBackendWrite', () => {
   it('treats table writes, uploads and changing RPCs as writes', () => {
     expect(isBackendWrite('/rest/v1/products?id=eq.1', 'PATCH')).toBe(true);
-    expect(isBackendWrite('https://chinastorebdb.com/rest/v1/order_items', 'POST')).toBe(true);
+    expect(isBackendWrite('https://mcmartlimited.com/rest/v1/order_items', 'POST')).toBe(true);
     expect(isBackendWrite('/storage/v1/object/products/a.webp', 'POST')).toBe(true);
     expect(isBackendWrite('/rest/v1/rpc/admin_update_order_item_price', 'POST')).toBe(true);
   });

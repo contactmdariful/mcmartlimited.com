@@ -7,7 +7,7 @@ import { drainMeta, type Job } from '../../.lovable/staging/meta-phase2/function
 
 const now = Date.parse('2026-11-22T12:00:00Z');
 const consent = { id: 'synthetic-consent', version: 1, advertising: true, matching: true, withdrawn: false, gpc: false, notice_version: NOTICE_VERSION, expires_at: '2027-11-22T12:00:00Z' };
-const event = { event_name: 'Purchase' as const, event_id: 'purchase_synthetic-order', occurred_at: '2026-11-22T11:59:00Z', source_url: 'https://chinastorebdb.com/product/rack', custom_data: { value: 3499, currency: 'BDT', content_ids: ['synthetic-product'], contents: [{ id: 'synthetic-product', quantity: 1, item_price: 3499 }] }, consent };
+const event = { event_name: 'Purchase' as const, event_id: 'purchase_synthetic-order', occurred_at: '2026-11-22T11:59:00Z', source_url: 'https://mcmartlimited.com/product/rack', custom_data: { value: 3499, currency: 'BDT', content_ids: ['synthetic-product'], contents: [{ id: 'synthetic-product', quantity: 1, item_price: 3499 }] }, consent };
 const original = { ph: '০১৭০০০০০০০০', em: ' QA+Orders@Example.Invalid ', fn: 'Mary', ln: "O’Neil-Smith", ct: 'New York', st: 'Dhaka Division', zp: '১২০৭', country: 'BD', external_id: 'Customer_CASE_Sensitive', client_user_agent: 'Synthetic shopper UA', client_ip_address: '192.0.2.10' };
 
 describe('cookie-independent first-party Meta matching', () => {
@@ -55,11 +55,11 @@ describe('cookie-independent first-party Meta matching', () => {
     expect(fields).not.toHaveProperty('st'); expect(fields).not.toHaveProperty('address');
   });
   it('captures trusted request UA and only supported optional fields, discarding cookie and forged identity fields', async () => {
-    const context = await draftMetaContext(new Request('https://backend.invalid', { headers: { origin: 'https://chinastorebdb.com', 'user-agent': 'Original visitor' } }), { meta_context: { capability: 'a'.repeat(64), event_source_url: 'https://chinastorebdb.com/product/rack?email=private', client_user_agent: 'forged', fbp: 'fb.1.1.fake', matching_fields: { em: ' QA@Example.Invalid ', ct: 'Dhaka', st: 'Dhaka Division', zp: '১২০৭', country: 'BD', external_id: 'forged', address: 'unsupported' } } });
+    const context = await draftMetaContext(new Request('https://backend.invalid', { headers: { origin: 'https://mcmartlimited.com', 'user-agent': 'Original visitor' } }), { meta_context: { capability: 'a'.repeat(64), event_source_url: 'https://mcmartlimited.com/product/rack?email=private', client_user_agent: 'forged', fbp: 'fb.1.1.fake', matching_fields: { em: ' QA@Example.Invalid ', ct: 'Dhaka', st: 'Dhaka Division', zp: '১২০৭', country: 'BD', external_id: 'forged', address: 'unsupported' } } });
     expect(context?.client_user_agent).toBe('Original visitor');
     expect(context?.matching_fields).toEqual({ em: 'qa@example.invalid', ct: 'dhaka', st: 'dhakadivision', zp: '1207', country: 'bd' });
     expect(context).not.toHaveProperty('fbp');
-    expect(context?.event_source_url).toBe('https://chinastorebdb.com/product/rack');
+    expect(context?.event_source_url).toBe('https://mcmartlimited.com/product/rack');
   });
   it('requires original website UA, event-time acceptance and current matching permission', async () => {
     expect(await buildPayload(event, consent, { ph: original.ph }, now)).toBeNull();

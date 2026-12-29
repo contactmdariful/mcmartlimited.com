@@ -348,12 +348,12 @@ const Shop = () => {
       ? (activeCategory?.seo_title || `${categoryName} — Buy Online in Bangladesh`)
       : 'Shop All Products — Online Shopping';
   const pageDescription = brandSlug
-    ? `Shop authentic ${brandName} products at ChinaStoreBD. Browse the full ${brandName} collection with quality guarantee and fast delivery across Bangladesh.`
+    ? `Shop authentic ${brandName} products at MC Mart. Browse the full ${brandName} collection with quality guarantee and fast delivery across Bangladesh.`
     : categorySlug
       ? (activeCategory?.seo_description
         || activeCategory?.short_description
-        || `Shop ${categoryName} at ChinaStoreBD. Discover the latest ${categoryName.toLowerCase()} products with quality guarantee and fast delivery across Bangladesh.`)
-      : 'Browse the full ChinaStoreBD catalog. Quality products across electronics, fashion, home & lifestyle with best-in-market prices and fast delivery.';
+        || `Shop ${categoryName} at MC Mart. Discover the latest ${categoryName.toLowerCase()} products with quality guarantee and fast delivery across Bangladesh.`)
+      : 'Browse the full MC Mart catalog. Quality products across electronics, fashion, home & lifestyle with best-in-market prices and fast delivery.';
 
   // Noindex internal search results and non-canonical filtered variants.
   // Brand pages are canonical, so a preselected brand on /brand/:slug should stay indexable.

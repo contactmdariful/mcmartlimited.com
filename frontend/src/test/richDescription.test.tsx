@@ -44,7 +44,7 @@ describe('rich description sanitizer', () => {
   });
 
   it('forces safe rel on new-tab links and keeps image attributes', () => {
-    const out = sanitizeDescriptionHtml('<a href="https://chinastorebdb.com" target="_blank" rel="opener">x</a>'
+    const out = sanitizeDescriptionHtml('<a href="https://mcmartlimited.com" target="_blank" rel="opener">x</a>'
       + '<img src="https://x.supabase.co/a.webp" alt="ছবি" data-align="center" data-width="75" data-align2="x">'
       + '<div data-type="spacer" data-spacer="lg"></div><img src="https://x/b.webp" data-width="33">');
     expect(out).toContain('rel="noopener noreferrer nofollow"');
@@ -128,7 +128,7 @@ describe('editor output survives the sanitizer', () => {
       .setTextSelection({ from: 1, to: 4 }).setTextAlign('center')
       .setTextSelection({ from: 12, to: 15 }).toggleBold().toggleItalic().toggleUnderline().toggleStrike()
       .setColor('#EC6A13').setFontSize('1.25em').setHighlight({ color: '#FEF08A' })
-      .setLink({ href: 'https://chinastorebdb.com', target: '_blank' })
+      .setLink({ href: 'https://mcmartlimited.com', target: '_blank' })
       .focus('end').insertContent('<ul><li><p>a</p></li></ul><blockquote><p>q</p></blockquote>')
       .setHorizontalRule()
       .insertTable({ rows: 2, cols: 2, withHeaderRow: true })
@@ -156,10 +156,10 @@ describe('editor output survives the sanitizer', () => {
 describe('product page description rendering (HTML vs plain text)', () => {
   it('renders HTML and keeps the requested tags', async () => {
     const { productDescription } = await import('@/lib/richDescription');
-    const view = productDescription(null, '<h2>শিরোনাম</h2><p>লেখা <b>বোল্ড</b> <del>পুরনো</del><br>নতুন লাইন</p><hr><table><thead><tr><th>ক</th></tr></thead><tbody><tr><td>খ</td></tr></tbody></table><img src="https://x/a.webp" alt="ছবি"><a href="https://chinastorebdb.com">লিংক</a><script>x()</script>');
+    const view = productDescription(null, '<h2>শিরোনাম</h2><p>লেখা <b>বোল্ড</b> <del>পুরনো</del><br>নতুন লাইন</p><hr><table><thead><tr><th>ক</th></tr></thead><tbody><tr><td>খ</td></tr></tbody></table><img src="https://x/a.webp" alt="ছবি"><a href="https://mcmartlimited.com">লিংক</a><script>x()</script>');
     expect(view.kind).toBe('html');
     const html = view.kind === 'html' ? view.html : '';
-    for (const part of ['<h2>', '<b>', '<del>', '<br>', '<hr>', '<thead>', '<td>', 'alt="ছবি"', 'href="https://chinastorebdb.com"', 'rd-table-scroll']) expect(html).toContain(part);
+    for (const part of ['<h2>', '<b>', '<del>', '<br>', '<hr>', '<thead>', '<td>', 'alt="ছবি"', 'href="https://mcmartlimited.com"', 'rd-table-scroll']) expect(html).toContain(part);
     expect(html).not.toContain('script');
   });
 

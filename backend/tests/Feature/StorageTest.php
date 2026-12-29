@@ -16,9 +16,9 @@ class StorageTest extends TestCase
     private function staff(): array
     {
         $id = (string) Str::uuid();
-        DB::table('users')->insert(['id' => $id, 'email' => 's@chinastorebdb.com', 'password' => bcrypt('Secret123')]);
+        DB::table('users')->insert(['id' => $id, 'email' => 's@mcmartlimited.com', 'password' => bcrypt('Secret123')]);
         DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => 'staff']);
-        $t = $this->postJson('/auth/v1/token?grant_type=password', ['email' => 's@chinastorebdb.com', 'password' => 'Secret123'])->json('access_token');
+        $t = $this->postJson('/auth/v1/token?grant_type=password', ['email' => 's@mcmartlimited.com', 'password' => 'Secret123'])->json('access_token');
         $this->app['auth']->forgetGuards();
 
         return ['Authorization' => "Bearer $t"];
@@ -68,7 +68,7 @@ class StorageTest extends TestCase
     {
         Storage::fake('public');
         $h = $this->staff();
-        $me = DB::table('users')->where('email', 's@chinastorebdb.com')->value('id');
+        $me = DB::table('users')->where('email', 's@mcmartlimited.com')->value('id');
         $img = fn () => UploadedFile::fake()->createWithContent('a.png', $this->png(40, 40));
         $this->post("/storage/v1/object/team-avatars/$me/avatar-1.webp", ['' => $img()], $h)->assertOk();
         $this->post('/storage/v1/object/team-avatars/someone-else/avatar-1.webp', ['' => $img()], $h)->assertStatus(403);

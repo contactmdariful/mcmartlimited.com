@@ -63,10 +63,10 @@ export default defineConfig(({ mode }) => ({
       // cached icon would hide a new favicon).
       includeAssets: [],
       manifest: {
-        name: "ChinaStoreBD – Online Shopping",
-        short_name: "ChinaStoreBD",
+        name: "MC Mart – Online Shopping",
+        short_name: "MC Mart",
         description: "আপনার পছন্দের পণ্য কিনুন সেরা দামে",
-        theme_color: "#7C3AED",
+        theme_color: "#1f7a4c",
         background_color: "#f8f9fb",
         display: "standalone",
         start_url: "/",

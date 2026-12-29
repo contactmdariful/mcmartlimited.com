@@ -23,10 +23,10 @@ class LandingPageTrackingTest extends TestCase
         Cache::flush();
         $this->dir = sys_get_temp_dir().'/zb-public-'.Str::random(6);
         mkdir($this->dir.'/.vite', 0777, true);
-        file_put_contents($this->dir.'/index.html', '<!doctype html><html lang="bn"><head><meta charset="UTF-8" /><title>ChinaStoreBD – Online Shopping</title>'
-            .'<meta name="description" content="home"><meta property="og:type" content="website" /><meta property="og:url" content="https://chinastorebdb.com/" />'
-            .'<meta property="og:title" content="home" /><meta property="og:description" content="home" /><meta property="og:image" content="https://chinastorebdb.com/og.png" />'
-            .'<link rel="canonical" href="https://chinastorebdb.com/" /><script type="module" src="/assets/index-a.js"></script></head><body><div id="root"></div></body></html>');
+        file_put_contents($this->dir.'/index.html', '<!doctype html><html lang="bn"><head><meta charset="UTF-8" /><title>MC Mart – Online Shopping</title>'
+            .'<meta name="description" content="home"><meta property="og:type" content="website" /><meta property="og:url" content="https://mcmartlimited.com/" />'
+            .'<meta property="og:title" content="home" /><meta property="og:description" content="home" /><meta property="og:image" content="https://mcmartlimited.com/og.png" />'
+            .'<link rel="canonical" href="https://mcmartlimited.com/" /><script type="module" src="/assets/index-a.js"></script></head><body><div id="root"></div></body></html>');
         file_put_contents($this->dir.'/.vite/manifest.json', json_encode([
             'index.html' => ['file' => 'assets/index-a.js', 'isEntry' => true, 'imports' => ['_query-b.js']],
             '_query-b.js' => ['file' => 'assets/query-b.js'],
@@ -41,7 +41,7 @@ class LandingPageTrackingTest extends TestCase
         DB::table('products')->insert(['id' => $id, 'name_en' => 'শু র‍্যাক | Shoe Rack', 'slug' => 'shoe-rack', 'price' => 2999, 'compare_price' => 4500,
             'cost_price' => 1234.56, 'short_description' => 'স্টিলের <b>৪ লেয়ার</b> র‍্যাক', 'is_active' => 1, 'highlights' => json_encode(['মরিচা ধরে না'], JSON_UNESCAPED_UNICODE)]);
         DB::table('product_images')->insert(['id' => (string) Str::uuid(), 'product_id' => $id, 'sort_order' => 0,
-            'image_url' => 'https://chinastorebdb.com/storage/v1/object/public/product-images/rack.webp']);
+            'image_url' => 'https://mcmartlimited.com/storage/v1/object/public/product-images/rack.webp']);
         DB::table('products')->insert(['id' => (string) Str::uuid(), 'name_en' => 'Hidden', 'slug' => 'hidden', 'price' => 10, 'is_active' => 0]);
     }
 

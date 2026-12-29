@@ -1,7 +1,7 @@
 import {describe,it,expect,vi,beforeEach} from 'vitest';
 const invoke=vi.hoisted(()=>vi.fn());
 vi.mock('@/integrations/supabase/client',()=>({supabase:{functions:{invoke}}}));
-vi.mock('./metaPolicy',async()=>{const m=await vi.importActual<typeof import('./metaPolicy')>('./metaPolicy');return {...m,productionUrl:()=> 'https://chinastorebdb.com/'};});
+vi.mock('./metaPolicy',async()=>{const m=await vi.importActual<typeof import('./metaPolicy')>('./metaPolicy');return {...m,productionUrl:()=> 'https://mcmartlimited.com/'};});
 import {configureMetaConsent,saveMetaChoices,advertisingAllowed,metaConsentNeedsServer,checkoutMetaContextSnapshot} from './metaConsent';
 // Browser Pixel on, Phase 2 server consent off: the live setup until Phase 2 is activated.
 beforeEach(()=>{localStorage.clear();invoke.mockReset();configureMetaConsent(true,false);});
@@ -23,7 +23,7 @@ describe('browser Pixel without the Phase 2 consent server',()=>{
  });
  it('hands the checkout page URL to the order step only when the page itself may send OrderPlaced',async()=>{
   await saveMetaChoices(true,false);
-  expect(checkoutMetaContextSnapshot()).toMatchObject({capability:undefined,event_source_url:'https://chinastorebdb.com/',external_id:expect.any(String),fbp:expect.stringMatching(/^fb\.1\./)});
+  expect(checkoutMetaContextSnapshot()).toMatchObject({capability:undefined,event_source_url:'https://mcmartlimited.com/',external_id:expect.any(String),fbp:expect.stringMatching(/^fb\.1\./)});
   await saveMetaChoices(false,false);
   expect(checkoutMetaContextSnapshot()).toBeNull();
  });

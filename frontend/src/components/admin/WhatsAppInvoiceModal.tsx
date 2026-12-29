@@ -21,7 +21,7 @@ interface WhatsAppInvoiceModalProps {
 
 const WhatsAppInvoiceModal = ({ order, open, onOpenChange }: WhatsAppInvoiceModalProps) => {
   const { data: siteInfo } = useSiteInfo();
-  const storeName = siteInfo?.name_en || 'ChinaStoreBD';
+  const storeName = siteInfo?.name_en || 'MC Mart';
 
   const invoiceUrl = useMemo(() => {
     if (!order) return '';

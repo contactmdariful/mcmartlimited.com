@@ -66,9 +66,9 @@ class LandingOrderSourceTest extends TestCase
         $this->place([], '01722442305');
         $this->place([], '01722442306');
         $this->place([], '01722442307');
-        DB::table('orders')->where('customer_phone', '8801722442305')->update(['meta_checkout_url' => 'https://chinastorebdb.com/lp/shoe-organizer-rack?utm_source=fb']);
-        DB::table('orders')->where('customer_phone', '8801722442306')->update(['meta_landing_url' => 'https://chinastorebdb.com/lp/shoe-organizer-rack']);
-        DB::table('orders')->where('customer_phone', '8801722442307')->update(['meta_checkout_url' => 'https://chinastorebdb.com/lp/other-page']);
+        DB::table('orders')->where('customer_phone', '8801722442305')->update(['meta_checkout_url' => 'https://mcmartlimited.com/lp/shoe-organizer-rack?utm_source=fb']);
+        DB::table('orders')->where('customer_phone', '8801722442306')->update(['meta_landing_url' => 'https://mcmartlimited.com/lp/shoe-organizer-rack']);
+        DB::table('orders')->where('customer_phone', '8801722442307')->update(['meta_checkout_url' => 'https://mcmartlimited.com/lp/other-page']);
 
         $m = require database_path('migrations/2026_12_16_000300_add_landing_slug_to_orders.php');
         $m->up();

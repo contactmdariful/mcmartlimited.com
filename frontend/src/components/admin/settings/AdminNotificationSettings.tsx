@@ -142,7 +142,7 @@ const AdminNotificationSettings = () => {
             <div className="rounded-lg bg-muted p-4 text-sm">
               <p className="font-medium mb-1">SMS Template:</p>
               <p className="text-muted-foreground">
-                "New order! #ORDER_NUMBER - CUSTOMER_NAME - BDT TOTAL - ADDRESS chinastorebdb.com" (address, then name, are left out if needed to stay in one SMS)
+                "New order! #ORDER_NUMBER - CUSTOMER_NAME - BDT TOTAL - ADDRESS mcmartlimited.com" (address, then name, are left out if needed to stay in one SMS)
               </p>
             </div>
 

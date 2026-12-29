@@ -48,7 +48,7 @@ class RemainingFunctionsTest extends TestCase
     private function user(?string $role, string $password = 'Secret123'): array
     {
         $id = (string) Str::uuid();
-        $email = ($role ?? 'nobody').'-'.Str::random(6).'@chinastorebdb.com';
+        $email = ($role ?? 'nobody').'-'.Str::random(6).'@mcmartlimited.com';
         DB::table('users')->insert(['id' => $id, 'email' => $email, 'password' => bcrypt($password)]);
         if ($role) {
             DB::table('user_roles')->insert(['id' => (string) Str::uuid(), 'user_id' => $id, 'role' => $role]);
@@ -154,12 +154,12 @@ class RemainingFunctionsTest extends TestCase
     {
         $admin = $this->user('admin');
         $this->fn('manage-team', ['action' => 'invite'], $this->user('staff')['h'])->assertStatus(403);
-        $this->fn('manage-team', ['action' => 'invite', 'email' => 'new@chinastorebdb.com', 'password' => 'Team1234', 'role' => 'super_admin'], $admin['h'])->assertStatus(403);
-        $r = $this->fn('manage-team', ['action' => 'invite', 'email' => 'New@chinastorebdb.com', 'password' => 'Team1234', 'role' => 'staff'], $admin['h'])->assertOk();
+        $this->fn('manage-team', ['action' => 'invite', 'email' => 'new@mcmartlimited.com', 'password' => 'Team1234', 'role' => 'super_admin'], $admin['h'])->assertStatus(403);
+        $r = $this->fn('manage-team', ['action' => 'invite', 'email' => 'New@mcmartlimited.com', 'password' => 'Team1234', 'role' => 'staff'], $admin['h'])->assertOk();
         $uid = $r->json('user_id');
         $this->assertSame(['New', 'New', 1], array_values((array) DB::table('team_profiles')->where('user_id', $uid)->first(['full_name', 'display_name', 'is_active'])));
-        $this->assertNotNull($this->signIn('new@chinastorebdb.com', 'Team1234'));
-        $this->fn('manage-team', ['action' => 'invite', 'email' => 'new@chinastorebdb.com', 'password' => 'Team1234', 'role' => 'staff'], $admin['h'])->assertStatus(400);
+        $this->assertNotNull($this->signIn('new@mcmartlimited.com', 'Team1234'));
+        $this->fn('manage-team', ['action' => 'invite', 'email' => 'new@mcmartlimited.com', 'password' => 'Team1234', 'role' => 'staff'], $admin['h'])->assertStatus(400);
 
         // An admin cannot hand out super_admin, not even to themselves.
         $this->fn('manage-team', ['action' => 'update', 'user_id' => $admin['id'], 'role' => 'super_admin'], $admin['h'])->assertStatus(403);
@@ -180,8 +180,8 @@ class RemainingFunctionsTest extends TestCase
         $this->fn('manage-team', ['action' => 'update_profile', 'user_id' => $uid, 'avatar_url' => 'javascript:alert(1)'], $admin['h'])->assertStatus(400);
         $this->fn('manage-team', ['action' => 'update', 'user_id' => $admin['id'], 'is_active' => false], $admin['h'])->assertStatus(400);
         $this->fn('manage-team', ['action' => 'reset_password', 'user_id' => $uid, 'new_password' => 'Fresh123'], $admin['h'])->assertOk();
-        $this->assertNotNull($this->signIn('new@chinastorebdb.com', 'Fresh123'));
-        $this->fn('manage-team', ['action' => 'get_emails', 'user_ids' => [$uid]], $admin['h'])->assertOk()->assertJson(['emails' => [$uid => 'new@chinastorebdb.com']]);
+        $this->assertNotNull($this->signIn('new@mcmartlimited.com', 'Fresh123'));
+        $this->fn('manage-team', ['action' => 'get_emails', 'user_ids' => [$uid]], $admin['h'])->assertOk()->assertJson(['emails' => [$uid => 'new@mcmartlimited.com']]);
 
         $super = $this->user('super_admin');
         $this->fn('manage-team', ['action' => 'reset_password', 'user_id' => $super['id'], 'new_password' => 'Hacked123'], $admin['h'])->assertStatus(403);
@@ -260,7 +260,7 @@ class RemainingFunctionsTest extends TestCase
         $this->fn('low-stock-notification', [], ['Authorization' => 'Bearer public-anon-key'])->assertStatus(401);
         $h = $this->user('staff')['h'];
         $this->fn('low-stock-notification', [], $h)->assertOk()->assertExactJson(['success' => true, 'message' => 'Sent 2/2 notifications', 'criticalCount' => 1, 'lowStockCount' => 1]);
-        $this->assertSame(['CRITICAL stock: 1 item(s). Rack (Default): 0. chinastorebdb.com', 'LOW stock: 1 item(s). Rack (Default): 4. chinastorebdb.com'],
+        $this->assertSame(['CRITICAL stock: 1 item(s). Rack (Default): 0. mcmartlimited.com', 'LOW stock: 1 item(s). Rack (Default): 4. mcmartlimited.com'],
             DB::table('sms_logs')->orderBy('created_at')->pluck('message')->all());
         $this->fn('low-stock-notification', ['action' => 'setup-cron', 'hour' => 9, 'minute' => 30], $h)->assertOk()->assertJson(['cron_expression' => '30 3 * * *', 'bst_time' => '09:30 BST']);
     }
@@ -272,13 +272,13 @@ class RemainingFunctionsTest extends TestCase
         $p = (string) Str::uuid();
         DB::table('products')->insert(['id' => $p, 'name_en' => 'Rack <Pro>', 'slug' => 'rack', 'price' => 450, 'compare_price' => 600, 'sku' => 'RK-1',
             'brand_id' => $brand, 'description_en' => '<p>Strong   steel</p>']);
-        DB::table('product_images')->insert(['id' => (string) Str::uuid(), 'product_id' => $p, 'image_url' => 'https://chinastorebdb.com/storage/v1/object/public/p/a.webp', 'sort_order' => 0]);
+        DB::table('product_images')->insert(['id' => (string) Str::uuid(), 'product_id' => $p, 'image_url' => 'https://mcmartlimited.com/storage/v1/object/public/p/a.webp', 'sort_order' => 0]);
         DB::table('product_variants')->insert(['id' => (string) Str::uuid(), 'product_id' => $p, 'stock' => 3]);
         DB::table('products')->insert(['id' => (string) Str::uuid(), 'name_en' => 'No image', 'slug' => 'no-image', 'price' => 10]);
 
         $xml = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml')->getContent();
         // no storefront: only "/", landing pages and static pages are listed
-        $this->assertStringContainsString('<loc>https://chinastorebdb.com/</loc>', $xml);
+        $this->assertStringContainsString('<loc>https://mcmartlimited.com/</loc>', $xml);
         $this->assertStringNotContainsString('/product/', $xml);
         $this->assertStringNotContainsString('/brand/', $xml);
         $this->assertSame($xml, $this->get('/functions/v1/generate-sitemap')->getContent());

@@ -27,7 +27,7 @@ const Index = () => {
   const { data: sections } = useHomepageSections();
   const { data: siteInfo } = useSiteInfo();
 
-  const siteName = siteInfo?.name_en || 'ChinaStoreBD';
+  const siteName = siteInfo?.name_en || 'MC Mart';
 
   const ordered = (sections && sections.length ? [...sections].sort((a, b) => a.sort_order - b.sort_order) : DEFAULT_SECTIONS)
     .filter((s) => s.is_visible !== false);

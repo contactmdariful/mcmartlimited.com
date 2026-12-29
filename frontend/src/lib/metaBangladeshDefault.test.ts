@@ -1,7 +1,7 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 const invoke=vi.hoisted(()=>vi.fn());
 vi.mock('@/integrations/supabase/client',()=>({supabase:{functions:{invoke}}}));
-vi.mock('./metaPolicy',async load=>({...await load<typeof import('./metaPolicy')>(),productionUrl:()=> 'https://chinastorebdb.com/product/qa'}));
+vi.mock('./metaPolicy',async load=>({...await load<typeof import('./metaPolicy')>(),productionUrl:()=> 'https://mcmartlimited.com/product/qa'}));
 const customer={name:'Mary Jane Smith',phone:'০১৭১২৩৪৫৬৭৮',address:'Synthetic road, Cumilla',shippingZone:'outside_dhaka'};
 beforeEach(()=>{
  vi.resetModules();localStorage.clear();invoke.mockReset();
@@ -16,7 +16,7 @@ async function setup(country:string,host=location.hostname){
 describe('owner-approved Bangladesh matching default',()=>{
  it('allows Bangladesh matching without an explicit choice and normalizes checkout fields',async()=>{
   const c=await setup('BD');expect(await c.advertisingAllowed()).toBe(true);expect(c.matchingChoice()).toBe(true);
-  expect(c.checkoutMetaContextSnapshot(customer)).toMatchObject({event_source_url:'https://chinastorebdb.com/product/qa',external_id:expect.any(String),fbp:expect.stringMatching(/^fb\.1\./),matching_fields:{ph:'8801712345678',fn:'mary',ln:'smith',ct:'cumilla',st:'chattogram',country:'bd'}});
+  expect(c.checkoutMetaContextSnapshot(customer)).toMatchObject({event_source_url:'https://mcmartlimited.com/product/qa',external_id:expect.any(String),fbp:expect.stringMatching(/^fb\.1\./),matching_fields:{ph:'8801712345678',fn:'mary',ln:'smith',ct:'cumilla',st:'chattogram',country:'bd'}});
   expect(invoke).not.toHaveBeenCalled();expect(localStorage.getItem('cookie_consent_advertising')).toBeNull();
  });
  it('keeps Bangladesh advertising refusal off',async()=>{

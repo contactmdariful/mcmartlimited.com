@@ -2,7 +2,7 @@ import {describe,expect,it,vi} from 'vitest';
 const state=vi.hoisted(()=>({invoke:vi.fn(async(..._args:unknown[])=>({data:{},error:null}))}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{functions:{invoke:state.invoke}}}));
 vi.mock('./metaConsent',()=>({advertisingAllowed:async()=>true,matchingChoice:()=>true,currentMetaSession:()=>null,configureMetaConsent:vi.fn(),observeMetaConsent:()=>()=>{},syncMetaConsent:vi.fn()}));
-vi.mock('./metaPolicy',async load=>({...await load<typeof import('./metaPolicy')>(),productionUrl:()=> 'https://chinastorebdb.com/product/x'}));
+vi.mock('./metaPolicy',async load=>({...await load<typeof import('./metaPolicy')>(),productionUrl:()=> 'https://mcmartlimited.com/product/x'}));
 vi.mock('./metaPixelLoader',()=>({scheduleMetaPixelLoad:()=>()=>{}}));
 
 // The product page renders on its first frame (product in the page HTML), before the tracking settings

@@ -7,13 +7,13 @@ use Illuminate\Support\Facades\Log;
 /**
  * Port of supabase/functions/_shared/smsText.ts — the single source for every SMS text (the
  * frontend keeps using its TypeScript copy for its own previews). Each builder lists richer variants
- * first and the first that fits ONE segment is sent. Every message ends with "chinastorebdb.com".
+ * first and the first that fits ONE segment is sent. Every message ends with "mcmartlimited.com".
  *
  * Returned shape: ['text', 'encoding', 'units', 'segments', 'limit', 'fits'].
  */
 final class SmsText
 {
-    public const SITE = 'chinastorebdb.com';
+    public const SITE = 'mcmartlimited.com';
 
     private const GSM_BASIC = "@£\$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
 

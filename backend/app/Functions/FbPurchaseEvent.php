@@ -103,7 +103,7 @@ final class FbPurchaseEvent extends EdgeFunction
             $secrets = is_array($secrets) ? $secrets : [];
             $pixel = ($config['pixel_id'] ?? null) ?: null;
             $token = (($secrets['capi_access_token'] ?? null) ?: ($config['capi_access_token'] ?? null)) ?: null;
-            $siteUrl = ($config['site_url'] ?? null) ?: 'https://chinastorebdb.com';
+            $siteUrl = ($config['site_url'] ?? null) ?: 'https://mcmartlimited.com';
             if (($config['server_capi_enabled'] ?? null) !== true) {
                 return [400, ['error' => 'Server CAPI is switched off in Settings → Meta', 'reason' => 'configuration']];
             }

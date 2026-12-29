@@ -1,11 +1,11 @@
 /**
  * A cart saved days ago (old price, Supabase image) must show today's price and image.
  * Nothing is ordered; meta-capi is answered in the browser.
- *   BASE=https://chinastorebdb.com node e2e/cart-refresh.mjs
+ *   BASE=https://mcmartlimited.com node e2e/cart-refresh.mjs
  */
 import { chromium } from 'playwright';
 
-const BASE = process.env.BASE || 'https://chinastorebdb.com';
+const BASE = process.env.BASE || 'https://mcmartlimited.com';
 const [p] = await (await fetch(`${BASE}/rest/v1/products?select=id,slug,name_en,price&is_active=eq.true&order=created_at.desc&limit=1`, { headers: { apikey: 'x' } })).json();
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });

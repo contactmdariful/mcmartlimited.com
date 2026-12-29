@@ -83,7 +83,7 @@ const OrderSuccess = () => {
   if (loading) {
     return (
       <ThankYouShell>
-        <SEOHead title="Order Confirmed - ChinaStoreBD" canonicalPath="/order-success" noindex />
+        <SEOHead title="Order Confirmed - MC Mart" canonicalPath="/order-success" noindex />
         <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
       </ThankYouShell>
     );

@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { useMetaTrackingConfig } from '@/hooks/useMetaTrackingConfig';
 
-const DEFAULT_SITE_URL = 'https://chinastorebdb.com';
-const SITE_NAME = 'ChinaStoreBD';
-const DEFAULT_TITLE = 'ChinaStoreBD | Online Shopping in Bangladesh';
+const DEFAULT_SITE_URL = 'https://mcmartlimited.com';
+const SITE_NAME = 'MC Mart';
+const DEFAULT_TITLE = 'MC Mart | Online Shopping in Bangladesh';
 const DEFAULT_DESCRIPTION =
-  'ChinaStoreBD — Shop quality products at the best prices with fast delivery across Bangladesh.';
+  'MC Mart — Shop quality products at the best prices with fast delivery across Bangladesh.';
 const MAX_DESCRIPTION_LENGTH = 160;
 
 interface SEOHeadProps {
@@ -18,7 +18,7 @@ interface SEOHeadProps {
   noindex?: boolean;
 }
 
-/** Ensure "… | ChinaStoreBD" suffix without duplicating it. */
+/** Ensure "… | MC Mart" suffix without duplicating it. */
 const formatTitle = (raw?: string): string => {
   const base = (raw && raw.trim()) || '';
   if (!base) return DEFAULT_TITLE;
