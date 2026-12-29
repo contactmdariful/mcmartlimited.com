@@ -50,5 +50,4 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
         run: |
           hide() { sed -uE 's/[0-9]+/N/g'; }
-          php artisan zabely:import-supabase --force --site-url=https://mcmartlimited.com 2>&1 | hide
-          php artisan zabely:verify-import --site-url=https://mcmartlimited.com 2>&1 | hide
+          php artisan zabely:copy-and-verify --site-url=https://mcmartlimited.com 2>&1 | hide
