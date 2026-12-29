@@ -1,15 +1,15 @@
 #!/bin/bash
 # Runs on the cPanel server (sent by .github/workflows/deploy.yml over SSH).
-# Inputs in ~/chinastore-incoming: app.tar.gz (Laravel with vendor), web.tar.gz (React build),
+# Inputs in ~/mcmart-incoming: app.tar.gz (Laravel with vendor), web.tar.gz (React build),
 # env.partial (secret .env lines), and with IMPORT=1 also data.sql.gz + storage.tar.gz.
 # Env: RELEASE, SITE_URL, DOMAIN, NOINDEX (1/0), IMPORT (1/0), SANDBOX (1/0)
 set -euo pipefail
 umask 022
 
-# This site has folders of its own (chinastore-app / chinastore-incoming) next to the other sites on the same cPanel,
+# This site has folders of its own (mcmart-app / mcmart-incoming) next to the other sites on the same cPanel,
 # so a deploy here can never touch another site's release, .env, storage or scheduler.
-APP="$HOME/${APP_DIR_NAME:-chinastore-app}"
-IN="$HOME/${INCOMING:-chinastore-incoming}"
+APP="$HOME/${APP_DIR_NAME:-mcmart-app}"
+IN="$HOME/${INCOMING:-mcmart-incoming}"
 LIVE="${LIVE:-1}"
 REL="$APP/releases/$RELEASE"
 log() { echo "== $*"; }
@@ -58,7 +58,7 @@ CATCHUP_LINE=""
 # a code-only deploy keeps the running catch-up window; a new data copy brings its own (or none)
 [ -f "$ENVF" ] && [ "${IMPORT:-0}" != "1" ] && CATCHUP_LINE=$(grep -E '^CATCHUP_SINCE=.+' "$ENVF" | head -1 || true)
 {
-  echo "APP_NAME=ChinaStoreBD"
+  echo "APP_NAME="MC Mart Limited""
   echo "APP_ENV=production"
   echo "APP_DEBUG=false"
   echo "APP_URL=$SITE_URL"
@@ -75,8 +75,8 @@ CATCHUP_LINE=""
   # "Forgot password" e-mails through the host's own mail server (cPanel exim): no mailbox or password needed.
   if [ "$LIVE" = "1" ]; then echo "MAIL_MAILER=sendmail"; else echo "MAIL_MAILER=log"; fi
   echo "MAIL_SENDMAIL_PATH=\"/usr/sbin/sendmail -bs -i\""
-  echo "MAIL_FROM_ADDRESS=no-reply@${DOMAIN:-chinastorebdb.com}"
-  echo "MAIL_FROM_NAME=ChinaStoreBD"
+  echo "MAIL_FROM_ADDRESS=no-reply@${DOMAIN:-mcmartlimited.com}"
+  echo "MAIL_FROM_NAME="MC Mart Limited""
   echo "META_CAPI_QUEUE=true"
   echo "TRUST_CLOUDFLARE=${CLOUDFLARE:-false}"
   [ -n "$CATCHUP_LINE" ] && echo "$CATCHUP_LINE"
@@ -156,15 +156,15 @@ ln -sfn "$APP/shared/storage/app/public" "$DOCROOT/storage/v1/object/public"
 # ---- Scheduler (SMS queue, courier sync, low-stock alert)
 # Only the real shop runs the scheduler: a test site never sends SMS, syncs couriers or raises alerts.
 if [ "$LIVE" = "1" ]; then
-  LINE="* * * * * cd $APP/current && $PHP artisan schedule:run >> /dev/null 2>&1 # chinastore-scheduler"
+  LINE="* * * * * cd $APP/current && $PHP artisan schedule:run >> /dev/null 2>&1 # mcmart-scheduler"
   # The crontab is shared by every site on this cPanel account: if it cannot be read, leave it alone rather than
   # rewrite it from nothing (that would drop the other sites' scheduler lines).
   CUR=$(crontab -l 2>&1); RC=$?
   if [ $RC -ne 0 ] && ! echo "$CUR" | grep -qi 'no crontab'; then
     log "cron: could not read the crontab, left unchanged (re-run the deploy)"; exit 1
   fi
-  ( printf '%s\n' "$CUR" | grep -v 'no crontab for' | grep -v 'chinastore-scheduler' | sed '/^$/d' || true; echo "$LINE" ) | crontab -
-  crontab -l | grep -q 'chinastore-scheduler' || { log "cron: the scheduler line was not saved"; exit 1; }
+  ( printf '%s\n' "$CUR" | grep -v 'no crontab for' | grep -v 'mcmart-scheduler' | sed '/^$/d' || true; echo "$LINE" ) | crontab -
+  crontab -l | grep -q 'mcmart-scheduler' || { log "cron: the scheduler line was not saved"; exit 1; }
   log "cron installed"
 else
   log "test site: scheduler not installed"

@@ -2,20 +2,24 @@ name: Deploy to cPanel
 
 # Builds the Laravel backend and the React site, uploads them over SSH and switches the release.
 # Optional secrets ADMIN_EMAIL + ADMIN_PASSWORD (min 10 chars) create the first super admin on a fresh install.
-# Secrets: CPANEL_HOST, CPANEL_USER, CPANEL_SSH_PORT, CPANEL_SSH_KEY, [CPANEL_SSH_PASSPHRASE],
+# Secrets: SSH_HOST, SSH_USER, SSH_PORT, SSH_PRIVATE_KEY, [SSH_KEY_PASSPHRASE],
 #          DB_DATABASE, DB_USERNAME, DB_PASSWORD.
-# This site has its own app folder (chinastore-app), incoming folder and scheduler line on the shared cPanel,
+# This site has its own app folder (mcmart-app), incoming folder and scheduler line on the shared cPanel,
 # so a deploy here can never touch the other sites hosted on the same account.
 on:
   workflow_dispatch:
     inputs:
       domain:
         description: 'Domain to deploy to (must already exist in cPanel)'
-        default: 'chinastorebdb.com'
+        default: 'mcmartlimited.com'
       cloudflare:
         description: 'The domain is proxied by Cloudflare (orange cloud): take the visitor IP from Cloudflare'
         type: boolean
         default: true
+      live:
+        description: 'Switch-over only: run the scheduler (SMS, courier sync) and send real e-mail. Leave OFF while the old site is still live.'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-${{ inputs.domain }}
@@ -30,11 +34,11 @@ jobs:
     timeout-minutes: 45
     env:
       DOMAIN: ${{ inputs.domain }}
-      LIVE: '1'
-      APP_DIR_NAME: chinastore-app
-      INCOMING: chinastore-incoming
+      LIVE: ${{ inputs.live && '1' || '0' }}
+      APP_DIR_NAME: mcmart-app
+      INCOMING: mcmart-incoming
       SITE_URL: https://${{ inputs.domain }}
-      NOINDEX: '0'
+      NOINDEX: ${{ inputs.live && '0' || '1' }}
       CLOUDFLARE: ${{ inputs.cloudflare && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +49,7 @@ jobs:
           S_PASS: ${{ secrets.DB_PASSWORD }}
         run: |
           echo "$DOMAIN" | grep -Eq '^[a-z0-9.-]+\.[a-z]{2,}$' || { echo "Bad domain"; exit 1; }
-          [ "$DOMAIN" != "zabely.com" ] || { echo "This repository never deploys to zabely.com"; exit 1; }
+          [ "$DOMAIN" = "mcmartlimited.com" ] || { echo "This repository deploys only to mcmartlimited.com"; exit 1; }
           [ -n "$S_DB" ] && [ -n "$S_USER" ] && [ -n "$S_PASS" ] || { echo "Add the secrets DB_DATABASE, DB_USERNAME and DB_PASSWORD"; exit 1; }
           echo "RELEASE=$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}" >> $GITHUB_ENV
 
@@ -101,11 +105,11 @@ jobs:
 
       - name: Upload
         env:
-          KEY: ${{ secrets.CPANEL_SSH_KEY }}
-          PASS: ${{ secrets.CPANEL_SSH_PASSPHRASE }}
-          HOST: ${{ secrets.CPANEL_HOST }}
-          USER_: ${{ secrets.CPANEL_USER }}
-          PORT: ${{ secrets.CPANEL_SSH_PORT }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          PASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          HOST: ${{ secrets.SSH_HOST }}
+          USER_: ${{ secrets.SSH_USER }}
+          PORT: ${{ secrets.SSH_PORT }}
           DB_DATABASE: ${{ secrets.DB_DATABASE }}
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
@@ -136,7 +140,7 @@ jobs:
 
       - name: Smoke test
         env:
-          HOST: ${{ secrets.CPANEL_HOST }}
+          HOST: ${{ secrets.SSH_HOST }}
         run: |
           # Ask this server directly, even while the domain's DNS still points elsewhere
           X=(); [ "$CLOUDFLARE" = true ] && X+=(-k)

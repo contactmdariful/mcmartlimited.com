@@ -1,3 +1,13 @@
+# This repository: mcmartlimited.com
+
+See README.md for scope. Built from ChinaStoreBD; the notes below "Inherited" describe that project.
+- Deploys only to mcmartlimited.com, into ~/mcmart-app. Never touch other folders, sites or cron lines on the cPanel.
+- Until switch-over deploy with `live` OFF: the old site still sends SMS and syncs couriers.
+- The old MC Mart repo and its Supabase project are read-only sources.
+- This repository may be public: no customer data, keys or secrets in code, commits or CI logs.
+
+---- Inherited from ChinaStoreBD ----
+
 # This repository: chinastorebdb.com (landing-page-only sales site)
 
 Cloned from the Zabely self-hosted project (contactmdariful/zabely-selfhosted, read-only reference; never write there
