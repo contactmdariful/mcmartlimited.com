@@ -63,7 +63,7 @@ CATCHUP_LINE=""
 # a code-only deploy keeps the running catch-up window; a new data copy brings its own (or none)
 [ -f "$ENVF" ] && [ "${IMPORT:-0}" != "1" ] && CATCHUP_LINE=$(grep -E '^CATCHUP_SINCE=.+' "$ENVF" | head -1 || true)
 {
-  echo "APP_NAME="MC Mart Limited""
+  echo 'APP_NAME="MC Mart Limited"'
   echo "APP_ENV=production"
   echo "APP_DEBUG=false"
   echo "APP_URL=$SITE_URL"
@@ -81,7 +81,7 @@ CATCHUP_LINE=""
   if [ "$LIVE" = "1" ]; then echo "MAIL_MAILER=sendmail"; else echo "MAIL_MAILER=log"; fi
   echo "MAIL_SENDMAIL_PATH=\"/usr/sbin/sendmail -bs -i\""
   echo "MAIL_FROM_ADDRESS=no-reply@${DOMAIN:-mcmartlimited.com}"
-  echo "MAIL_FROM_NAME="MC Mart Limited""
+  echo 'MAIL_FROM_NAME="MC Mart Limited"'
   echo "META_CAPI_QUEUE=true"
   echo "TRUST_CLOUDFLARE=${CLOUDFLARE:-false}"
   [ -n "$CATCHUP_LINE" ] && echo "$CATCHUP_LINE"
