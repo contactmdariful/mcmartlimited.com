@@ -15,7 +15,7 @@ else
 fi
 [ -d "$HOME/mcmart-app" ] && echo "mcmart-app: exists" || echo "mcmart-app: not yet"
 CNF=$(mktemp); chmod 600 "$CNF"; cat > "$CNF"
-echo "database tables: $(mysql --defaults-extra-file="$CNF" -N -e 'select count(*) from information_schema.tables where table_schema = database()' 2>&1 | sed -E "s/'[^']*'/'?'/g")"
+echo "database tables: $(mysql --defaults-extra-file="$CNF" -N -e 'select count(*) from information_schema.tables where table_schema = database()' 2>/dev/null || echo 'cannot read')"
 echo "database server: $(mysql --defaults-extra-file="$CNF" -N -e 'select version()' 2>/dev/null)"
 rm -f "$CNF"
 echo "node: $(command -v node >/dev/null && node -v || echo none)"; df -h "$HOME" | tail -1 | awk '{print "disk free: "$4}'
