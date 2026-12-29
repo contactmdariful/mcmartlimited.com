@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Support\Db\Rows;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -43,6 +44,14 @@ class McFinalize extends Command
         }
 
         $this->couriers();
+
+        // pictures that pointed at the old host: the deploy puts the same files under this site
+        foreach (['image_url', 'landing_hero_image'] as $column) {
+            if (Schema::hasColumn('products', $column)) {
+                DB::table('products')->where($column, 'like', 'https://mcmart.lovable.app/__l5e/%')
+                    ->update([$column => DB::raw("REPLACE($column, 'https://mcmart.lovable.app/__l5e/', '/__l5e/')")]);
+            }
+        }
 
         $now = now('UTC')->format('Y-m-d H:i:s.u');
         $reported = 0;
