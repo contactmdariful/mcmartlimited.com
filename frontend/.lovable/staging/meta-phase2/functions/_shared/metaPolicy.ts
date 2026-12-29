@@ -6,12 +6,12 @@ export type MetaEventName = typeof BROWSER_EVENTS[number] | 'OrderPlaced' | 'Pur
 export function productionUrl(raw: unknown): string | null {
   try {
     const u = new URL(String(raw));
-    if (u.protocol !== 'https:' || !['chinastorebdb.com', 'www.chinastorebdb.com'].includes(u.hostname) || u.port || u.username || u.password || /^\/admin(?:\/|$)/.test(u.pathname)) return null;
+    if (u.protocol !== 'https:' || !['mcmartlimited.com', 'www.mcmartlimited.com'].includes(u.hostname) || u.port || u.username || u.password || /^\/admin(?:\/|$)/.test(u.pathname)) return null;
     return u.origin + u.pathname; // no referrer queries, names, email or click IDs in event URLs
   } catch { return null; }
 }
 export function productionOrigin(raw: string | null): boolean {
-  return raw === 'https://chinastorebdb.com' || raw === 'https://www.chinastorebdb.com';
+  return raw === 'https://mcmartlimited.com' || raw === 'https://www.mcmartlimited.com';
 }
 export function purchaseTransition(before: string, after: string, deleted: boolean, historical: boolean, identityExists: boolean, websiteOrigin = before === 'pending'): boolean {
   return websiteOrigin && ['pending', 'abandoned'].includes(before) && after === 'confirmed' && !deleted && !historical && !identityExists;

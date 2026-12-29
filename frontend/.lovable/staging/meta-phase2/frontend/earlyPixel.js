@@ -2,7 +2,7 @@
 (function () {
   try {
     var pixel = '1111111111111111', host = location.hostname;
-    if (location.protocol !== 'https:' || (host !== 'chinastorebdb.com' && host !== 'www.chinastorebdb.com') || /^\/admin(\/|$)/.test(location.pathname)) return;
+    if (location.protocol !== 'https:' || (host !== 'mcmartlimited.com' && host !== 'www.mcmartlimited.com') || /^\/admin(\/|$)/.test(location.pathname)) return;
     var started = Date.now();
     var choice = function () {
       if (navigator.globalPrivacyControl === true) return 'denied';
@@ -25,7 +25,7 @@
           var saved = JSON.parse(localStorage.getItem('zb_fbclid') || 'null');
           if (!saved || saved.id !== click || saved.at > started || started - saved.at >= 90 * 86400000) saved = { id: click, at: started };
           localStorage.setItem('zb_fbclid', JSON.stringify(saved));
-          document.cookie = '_fbc=fb.1.' + saved.at + '.' + saved.id + '; Max-Age=7776000; Path=/; Domain=chinastorebdb.com; SameSite=Lax; Secure';
+          document.cookie = '_fbc=fb.1.' + saved.at + '.' + saved.id + '; Max-Age=7776000; Path=/; Domain=mcmartlimited.com; SameSite=Lax; Secure';
         }
       } catch (_) {}
       if (!window.fbq) {

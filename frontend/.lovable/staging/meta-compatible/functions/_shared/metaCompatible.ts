@@ -25,7 +25,7 @@ export function browserId(value: unknown, now = Date.now()): string | undefined 
 export function sourceUrl(value: unknown): string | undefined {
   try {
     const url = new URL(text(value, 2048) || '');
-    if (url.protocol !== 'https:' || !['chinastorebdb.com', 'www.chinastorebdb.com'].includes(url.hostname) || url.username || url.password || url.port) return undefined;
+    if (url.protocol !== 'https:' || !['mcmartlimited.com', 'www.mcmartlimited.com'].includes(url.hostname) || url.username || url.password || url.port) return undefined;
     if (/^\/(admin|account|dashboard)(\/|$)/.test(url.pathname)) return undefined;
     // Contact values must never be sent in a page query or fragment.
     return url.origin + url.pathname;
