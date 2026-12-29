@@ -51,6 +51,11 @@ class FunctionsController extends Controller
     /** @var array<string, class-string<EdgeFunction>> */
     public const FUNCTIONS = [
         'place-order' => PlaceOrder::class,
+        // MC Mart storefront (app/Mcmart)
+        'mc-create-order' => \App\Mcmart\Functions\CreateOrderFunction::class,
+        'mc-courier-check' => \App\Mcmart\Functions\CourierCheckFunction::class,
+        'mc-abandoned-checkout' => \App\Mcmart\Functions\AbandonedCheckoutFunction::class,
+        'mc-customer-auth' => \App\Mcmart\Functions\CustomerAuthFunction::class,
         'order-status-notification' => OrderStatusNotification::class,
         'send-sms' => SendSms::class,
         'abandoned-checkout' => AbandonedCheckout::class,
@@ -98,6 +103,10 @@ class FunctionsController extends Controller
      */
     public const PER_MINUTE = [
         'place-order' => 20,
+        'mc-create-order' => 30,
+        'mc-courier-check' => 30,
+        'mc-abandoned-checkout' => 60,
+        'mc-customer-auth' => 20,
         'abandoned-checkout' => 60,
         'check-duplicate-order' => 60,
         'track-order' => 30,

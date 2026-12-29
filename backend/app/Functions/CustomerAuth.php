@@ -342,12 +342,12 @@ final class CustomerAuth extends EdgeFunction
         return preg_replace('/\D/', '', $phone).'@customer.local';
     }
 
-    private static function findUser(string $phone): ?User
+    public static function findUser(string $phone): ?User
     {
         return User::whereRaw('lower(email) = ?', [strtolower(self::email($phone))])->first();
     }
 
-    private static function createCustomerUser(string $phone): User
+    public static function createCustomerUser(string $phone): User
     {
         try {
             $u = new User;
