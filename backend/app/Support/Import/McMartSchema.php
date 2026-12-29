@@ -37,6 +37,13 @@ final class McMartSchema
     public static function aliases(): array
     {
         return [
+            // Old drafts must not look new to the recovery jobs (no messages for old carts).
+            'abandoned_checkouts' => [
+                'expires_at' => "(created_at + interval '24 hours')",
+                'status' => "(case when converted_order_id is not null or recovered then 'converted' when created_at > now() - interval '24 hours' then 'pending' else 'expired' end)",
+                'notified' => 'true',
+            ],
+            'footer_settings' => ['created_at' => 'updated_at'],
             'permissions' => ['id' => 'md5(key)::uuid::text'],
             'blocked_entries' => ['created_by' => 'blocked_by'],
             'payments' => ['method' => 'payment_method'],
