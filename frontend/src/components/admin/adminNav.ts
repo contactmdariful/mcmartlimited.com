@@ -67,6 +67,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     key: 'landing', title: 'Landing Pages', icon: LayoutTemplate,
     items: [
       { title: 'All Pages', url: '/admin/landing-pages', perm: 'landing.view' },
+      { title: 'পুরোনো ডিজাইনের পেজ', url: '/admin/classic-pages', perm: 'landing.view' },
       { title: 'New Page', url: '/admin/landing-pages?new=1', perm: 'landing.manage' },
       { title: 'Templates', url: '/admin/landing-pages/templates', perm: 'landing.view' },
       { title: 'Performance', url: '/admin/landing-pages/performance', perm: 'landing.view' },

@@ -4,7 +4,7 @@ import { ADMIN_NAV, isGroupActive, isNavItemActive } from './adminNav';
 describe('landing pages menu', () => {
   const group = ADMIN_NAV.find((g) => g.key === 'landing')!;
   it('is its own group, not under Products', () => {
-    expect(group.items?.map((i) => i.title)).toEqual(['All Pages', 'New Page', 'Templates', 'Performance', 'Settings & AI']);
+    expect(group.items?.map((i) => i.title)).toEqual(['All Pages', 'পুরোনো ডিজাইনের পেজ', 'New Page', 'Templates', 'Performance', 'Settings & AI']);
     expect(ADMIN_NAV.find((g) => g.key === 'products')!.items!.some((i) => /landing/i.test(i.url))).toBe(false);
   });
   it('highlights the right item', () => {

@@ -116,6 +116,8 @@ const AdminLandingTemplates = lazyRetry(() => import("./pages/admin/LandingTempl
 const AdminLandingPerformance = lazyRetry(() => import("./pages/admin/LandingPerformance"));
 const AdminLandingSettings = lazyRetry(() => import("./pages/admin/LandingSettings"));
 const AdminLandingEditor = lazyRetry(() => import("./pages/admin/LandingPageEditor"));
+const AdminClassicPages = lazyRetry(() => import("./pages/admin/ClassicPages"));
+const AdminClassicPageEditor = lazyRetry(() => import("./pages/admin/ClassicPageEditor"));
 const LandingPage = lazyRetry(() => import("./pages/LandingPage"));
 const AdminMetaEvents = lazyRetry(() => import("./pages/admin/MetaEvents"));
 const AdminContentManager = lazyRetry(() => import("./pages/admin/ContentManager"));
@@ -362,6 +364,22 @@ const App = () => (
                       element={
                         <ProtectedRoute>
                           <AdminLandingPages />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/classic-pages"
+                      element={
+                        <ProtectedRoute>
+                          <AdminClassicPages />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/classic-pages/:productId"
+                      element={
+                        <ProtectedRoute>
+                          <AdminClassicPageEditor />
                         </ProtectedRoute>
                       }
                     />
