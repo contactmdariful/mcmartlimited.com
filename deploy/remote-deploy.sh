@@ -41,6 +41,11 @@ case "$DOCROOT" in "$HOME/public_html"|"$HOME/public_html/") echo "Refusing to d
 case "$DOCROOT" in *"$DOMAIN"*) ;; *) echo "Refusing: the document root ($DOCROOT) does not belong to $DOMAIN"; exit 1;; esac
 log "document root: $DOCROOT"
 
+# A data copy replaces the database: never once the real shop is running here.
+if [ "${IMPORT:-0}" = "1" ] && { [ -f "$APP/shared/.live" ] || crontab -l 2>/dev/null | grep -q 'mcmart-scheduler'; }; then
+  echo "Refusing the data copy: the shop is live here and has its own orders"; exit 1
+fi
+
 # ---- Layout: shared .env + storage, one folder per release, 'current' points at the live one
 mkdir -p "$APP/releases" "$APP/shared/storage/app/public" "$APP/shared/storage/framework/cache/data" \
   "$APP/shared/storage/framework/sessions" "$APP/shared/storage/framework/views" "$APP/shared/storage/logs"
@@ -93,7 +98,10 @@ if [ "${IMPORT:-0}" = "1" ]; then
   log "loading the data copy"
   CNF=$(mktemp) && chmod 600 "$CNF"
   $PHP -r 'require "vendor/autoload.php"; $e = Dotenv\Dotenv::parse(file_get_contents(getenv("ENVF")));
-    printf("[client]\nuser=%s\npassword=\"%s\"\ndatabase=%s\ndefault-character-set=utf8mb4\n", $e["DB_USERNAME"], addcslashes($e["DB_PASSWORD"], "\"\\"), $e["DB_DATABASE"]);' > "$CNF"
+    printf("[client]\nuser=%s\npassword=\"%s\"\ndefault-character-set=utf8mb4\n[mysql]\ndatabase=%s\n", $e["DB_USERNAME"], addcslashes($e["DB_PASSWORD"], "\"\\"), $e["DB_DATABASE"]);' > "$CNF"
+  mkdir -p "$APP/shared/backups" && chmod 700 "$APP/shared/backups"
+  mysqldump --defaults-extra-file="$CNF" --single-transaction --no-tablespaces "$(sed -n 's/^database=//p' "$CNF")" 2>/dev/null | gzip > "$APP/shared/backups/before-copy-$RELEASE.sql.gz" || log "no backup of the old copy"
+  ls -1t "$APP/shared/backups"/before-copy-*.sql.gz | tail -n +3 | xargs -r rm -f
   gunzip -c "$IN/data.sql.gz" | mysql --defaults-extra-file="$CNF"
   rm -f "$CNF"
   log "loading the images"
@@ -165,6 +173,7 @@ if [ "$LIVE" = "1" ]; then
   fi
   ( printf '%s\n' "$CUR" | grep -v 'no crontab for' | grep -v 'mcmart-scheduler' | sed '/^$/d' || true; echo "$LINE" ) | crontab -
   crontab -l | grep -q 'mcmart-scheduler' || { log "cron: the scheduler line was not saved"; exit 1; }
+  touch "$APP/shared/.live"
   log "cron installed"
 else
   log "test site: scheduler not installed"

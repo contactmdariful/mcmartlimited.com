@@ -12,6 +12,10 @@ on:
       domain:
         description: 'Domain to deploy to (must already exist in cPanel)'
         default: 'mcmartlimited.com'
+      import:
+        description: 'Copy the old site''s data and images onto the server (replaces what is there; refused once the shop is live)'
+        type: boolean
+        default: false
       cloudflare:
         description: 'The domain is proxied by Cloudflare (orange cloud): take the visitor IP from Cloudflare'
         type: boolean
@@ -38,6 +42,7 @@ jobs:
       APP_DIR_NAME: mcmart-app
       INCOMING: mcmart-incoming
       SITE_URL: https://${{ inputs.domain }}
+      IMPORT: ${{ inputs.import && '1' || '0' }}
       NOINDEX: ${{ inputs.live && '0' || '1' }}
       CLOUDFLARE: ${{ inputs.cloudflare && 'true' || 'false' }}
     steps:
@@ -56,7 +61,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: pdo_mysql, bcmath, mbstring, intl, zip, gd
+          extensions: pdo_mysql, pdo_pgsql, bcmath, mbstring, intl, zip, gd
           coverage: none
       - uses: actions/setup-node@v4
         with:
@@ -95,12 +100,41 @@ jobs:
             --exclude=./node_modules --exclude=./bootstrap/cache/*.php .
           du -h $RUNNER_TEMP/out/app.tar.gz
 
+      - name: Copy the old site's data (Supabase is only read) and check every value
+        if: ${{ inputs.import }}
+        working-directory: backend
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          DB_CONNECTION: mariadb
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: copy
+          DB_USERNAME: root
+          DB_PASSWORD: root
+        run: |
+          docker run -d --name copy -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=copy -p 3306:3306 mariadb:11.4 >/dev/null
+          for i in $(seq 60); do docker exec copy mariadb -h127.0.0.1 -uroot -proot -e 'select 1' copy >/dev/null 2>&1 && break; sleep 2; done
+          cp .env.example .env && php artisan key:generate >/dev/null
+          php artisan migrate --force >/dev/null
+          # the log is public: table names and OK / MISMATCH only, never volumes
+          php artisan zabely:copy-and-verify --site-url=$SITE_URL 2>&1 | sed -uE 's/[0-9]+/N/g'
+          php artisan zabely:import-storage 2>&1 | sed -uE 's/[0-9]+/N/g'
+          docker exec copy mariadb-dump -uroot -proot --single-transaction --default-character-set=utf8mb4 copy | gzip > $RUNNER_TEMP/out/data.sql.gz
+          tar -czf $RUNNER_TEMP/out/storage.tar.gz -C storage/app/public .
+          rm -f .env && rm -rf storage/app/public/* && docker rm -f copy >/dev/null
+
       - name: Build the site
         working-directory: frontend
         run: |
           npm ci --no-audit --no-fund
           npx vite build
           npx vite build -c mcmart/vite.config.ts
+          # pictures the old pages load from the old host's file store: keep the same address here
+          for f in $(find mcmart/src -name '*.asset.json'); do
+            u=$(node -p "require('./$f').url")
+            case "$u" in /__l5e/*) mkdir -p "dist$(dirname "$u")"; curl -fsSL --retry 3 -o "dist$u" "https://mcmart.lovable.app$u";; esac
+          done
           tar -czf $RUNNER_TEMP/out/web.tar.gz -C dist .
           du -h $RUNNER_TEMP/out/web.tar.gz
 
@@ -137,7 +171,7 @@ jobs:
           rm -f $RUNNER_TEMP/out/env.partial
 
       - name: Install on the server
-        run: $SSH "RELEASE=$RELEASE SITE_URL=$SITE_URL DOMAIN=$DOMAIN NOINDEX=$NOINDEX IMPORT=0 CLOUDFLARE=$CLOUDFLARE LIVE=$LIVE APP_DIR_NAME=$APP_DIR_NAME INCOMING=$INCOMING bash ~/$INCOMING/remote-deploy.sh"
+        run: $SSH "RELEASE=$RELEASE SITE_URL=$SITE_URL DOMAIN=$DOMAIN NOINDEX=$NOINDEX IMPORT=$IMPORT CLOUDFLARE=$CLOUDFLARE LIVE=$LIVE APP_DIR_NAME=$APP_DIR_NAME INCOMING=$INCOMING bash ~/$INCOMING/remote-deploy.sh"
 
       - name: Smoke test
         env:
@@ -150,5 +184,14 @@ jobs:
           for p in / /up /sitemap.xml /favicon.ico /admin; do
             echo "$p -> $(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 20 "$SITE_URL$p")"
           done
+          for p in /p/prosta-genix-plus /track-order /order-success; do
+            echo "$p -> $(curl -s -o /dev/null -w '%{http_code} %{content_type}' --max-time 20 "$SITE_URL$p")"
+          done
+          H=(-H 'apikey: public-anon-key' -H 'Content-Type: application/json')
+          home=$(curl -s --max-time 20 "${H[@]}" -d '{}' "$SITE_URL/rest/v1/rpc/get_landing_homepage_product" | grep -o '"slug":"[^"]*"' | head -1)
+          echo "home product: ${home:-none}"
+          if curl -s --max-time 20 "${H[@]}" "$SITE_URL/rest/v1/site_settings?select=key,value" | grep -qiE 'access_token|api_key|secret'; then
+            echo "A secret is readable from outside"; exit 1
+          fi
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE_URL/up")
           [ "$code" = 200 ] || { echo "Laravel /up answered $code"; $SSH "grep -hE '\\.(ERROR|CRITICAL):' ~/$APP_DIR_NAME/shared/storage/logs/laravel-\$(date -u +%F).log 2>/dev/null | tail -n 20 | cut -c1-200"; exit 1; }

@@ -172,4 +172,13 @@ class McStorefrontTest extends TestCase
         $this->assertSame(1, (int) $row->call_clicked);
         $this->assertSame(1, DB::table('call_click_events')->count());
     }
+
+    public function test_finalize_moves_the_courier_keys(): void
+    {
+        DB::table('couriers')->updateOrInsert(['code' => 'steadfast'], ['id' => (string) Str::uuid(), 'name' => 'Steadfast', 'slug' => 'steadfast-mc', 'is_active' => 1, 'api_key' => null]);
+        DB::table('courier_provider_settings')->insert(['id' => (string) Str::uuid(), 'provider' => 'steadfast', 'credentials' => json_encode(['api_key' => 'k1', 'secret_key' => 's1'])]);
+        $this->artisan('mcmart:finalize')->assertExitCode(0);
+        $c = DB::table('couriers')->where('code', 'steadfast')->first();
+        $this->assertSame(['k1', 's1'], [$c->api_key, $c->api_secret]);
+    }
 }

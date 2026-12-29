@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
  * Run after every import of MC Mart's data (safe to repeat):
  *  - the Meta access token moves out of the publicly readable setting into the server-only one;
  *  - the public on/off row of the payment gateway is written;
+ *  - the courier accounts move to where this system reads them (switched on/off as on the old site);
  *  - orders already confirmed on the old site are marked as reported, so their Purchase is not sent twice.
  */
 class McFinalize extends Command
@@ -41,6 +42,8 @@ class McFinalize extends Command
             $this->put('payment_gateway_public', ['is_enabled' => $gateway['is_enabled'] ?? null, 'is_sandbox' => $gateway['is_sandbox'] ?? null]);
         }
 
+        $this->couriers();
+
         $now = now('UTC')->format('Y-m-d H:i:s.u');
         $reported = 0;
         DB::table('orders')->where(fn ($q) => $q->whereIn('status', ['confirmed', 'shipped', 'delivered', 'returned'])
@@ -63,6 +66,29 @@ class McFinalize extends Command
         $this->info("Settings secured; $reported earlier orders marked as already reported.");
 
         return self::SUCCESS;
+    }
+
+    /** The old site kept the courier keys in side tables; fill only what is still empty. */
+    private function couriers(): void
+    {
+        $fill = function (string $code, ?string $key, ?string $secret, array $settings) {
+            $row = DB::table('couriers')->where('code', $code)->first();
+            if (! $row || (string) $row->api_key !== '' || (string) $key === '' || (string) $secret === '') {
+                return;
+            }
+            $changes = ['api_key' => $key, 'api_secret' => $secret];
+            if ($settings !== []) {
+                $changes['settings'] = json_encode(array_filter($settings, fn ($v) => (string) $v !== ''), JSON_UNESCAPED_UNICODE);
+            }
+            DB::table('couriers')->where('id', $row->id)->update($changes);
+        };
+        $raw = DB::table('courier_provider_settings')->where('provider', 'steadfast')->value('credentials');
+        $c = is_string($raw) ? (json_decode($raw, true) ?: []) : [];
+        $fill('steadfast', $c['api_key'] ?? null, $c['secret_key'] ?? $c['api_secret'] ?? null, []);
+        if ($p = DB::table('pathao_settings')->first()) {
+            $fill('pathao', $p->client_id ?? null, $p->client_secret ?? null,
+                ['username' => $p->username ?? '', 'password' => $p->password ?? '', 'store_id' => (string) ($p->manual_store_id ?? '')]);
+        }
     }
 
     private function setting(string $key): ?array
