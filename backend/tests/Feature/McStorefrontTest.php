@@ -136,6 +136,7 @@ class McStorefrontTest extends TestCase
 
     public function test_tracking_shows_details_only_with_the_phone_digits(): void
     {
+        $this->history['8801712345676'] = [9, 1];
         $this->order('01712345676')->assertOk();
         $number = DB::table('orders')->value('order_number');
         $this->fn('mc-track-order', ['order_number' => $number])->assertStatus(400);

@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  */
 class McFinalize extends Command
 {
-    protected $signature = 'mcmart:finalize {--site-url=https://mcmartlimited.com}';
+    protected $signature = 'mcmart:finalize {--site-url=https://mcmartlimited.com} {--home-product= : The landing product the old site showed on its home page}';
 
     protected $description = 'Secure imported settings and mark already reported purchases';
 
@@ -32,6 +32,9 @@ class McFinalize extends Command
             // The old site always sent the buyer's hashed phone and name with a Purchase.
             $meta['purchase_customer_matching'] = true;
             $this->put('meta_tracking_config', $meta);
+        }
+        if ($home = $this->option('home-product')) {
+            $this->put('homepage_product', ['homepage_product_id' => $home]);
         }
         $gateway = $this->setting('payment_gateway');
         if ($gateway !== null) {

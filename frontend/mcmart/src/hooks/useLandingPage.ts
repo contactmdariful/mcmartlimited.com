@@ -218,12 +218,12 @@ export const useLandingSettings = () => {
     queryKey: ['landing-settings'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('landing_settings')
-        .select('*')
-        .limit(1)
+        .from('site_settings')
+        .select('value')
+        .eq('key', 'homepage_product')
         .maybeSingle();
       if (error) throw error;
-      return data;
+      return (data?.value ?? null) as any;
     },
     ...publicLandingQueryOptions,
   });

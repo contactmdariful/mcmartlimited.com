@@ -25,7 +25,7 @@ final class Rpc
     public static function homepageProduct(): ?array
     {
         $landing = fn () => DB::table('products')->where('is_active', 1)->where('is_landing_product', 1);
-        $chosen = DB::table('landing_settings')->whereNotNull('homepage_product_id')->value('homepage_product_id');
+        $chosen = AdvanceDecision::setting('homepage_product')['homepage_product_id'] ?? null;
         $p = ($chosen ? $landing()->where('id', $chosen)->first() : null)
             ?? $landing()->orderByRaw('display_order is null, display_order')->orderByDesc('created_at')->first();
 

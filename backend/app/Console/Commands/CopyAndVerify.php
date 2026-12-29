@@ -28,7 +28,13 @@ class CopyAndVerify extends Command
                 $code = $this->call('zabely:verify-import', $options);
             }
             // After the comparison: it changes settings on purpose.
-            return $code === self::SUCCESS ? $this->call('mcmart:finalize', array_filter($options)) : $code;
+            if ($code !== self::SUCCESS) {
+                return $code;
+            }
+            // The old site's home page choice lived in a table that has another shape here.
+            $home = $source->selectOne('select homepage_product_id from public.landing_settings where homepage_product_id is not null limit 1');
+
+            return $this->call('mcmart:finalize', array_filter($options + ['--home-product' => $home?->homepage_product_id]));
         } finally {
             $source->rollBack(); // nothing was written: the transaction is read only
         }

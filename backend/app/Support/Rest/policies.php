@@ -58,7 +58,6 @@ return [
 
     // ---- MC Mart storefront & records ----
     'landing_page_sections' => ['read' => 'staff', 'write' => 'staff', 'public_read_where' => [['is_active', '=', true]]],
-    'landing_settings' => $publicRead,
     'branding' => $publicRead,
     'ad_attribution_events' => $staffAll + ['public_insert' => ['session_id' => ['required' => true, 'trim_length' => [8, 128]]]],
     'visitor_attributions' => ['read' => 'staff', 'write' => 'none'],
