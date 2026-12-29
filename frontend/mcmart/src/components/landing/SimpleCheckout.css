@@ -1,0 +1,33 @@
+/* Order button on the PROSTA one-column checkout: gentle zoom in/out plus a
+   light sweep so it invites a tap. Stops while disabled/submitting and for
+   visitors who prefer reduced motion. */
+.co-submit {
+  position: relative;
+  overflow: hidden;
+  animation: co-zoom 1.6s ease-in-out infinite;
+  will-change: transform;
+}
+.co-submit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
+  transform: translateX(-160%) skewX(-20deg);
+  animation: co-shine 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.co-submit:hover { animation-play-state: paused; }
+.co-submit:disabled,
+.co-submit:disabled::after { animation: none; }
+@keyframes co-zoom {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@keyframes co-shine {
+  0%, 55% { transform: translateX(-160%) skewX(-20deg); }
+  100% { transform: translateX(360%) skewX(-20deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .co-submit, .co-submit::after { animation: none; }
+}

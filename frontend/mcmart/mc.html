@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MC Mart Limited — অরিজিনাল প্রিমিয়াম পণ্য, ক্যাশ অন ডেলিভারি</title>
+    <meta name="description" content="MC Mart Limited — বাংলাদেশে অরিজিনাল প্রিমিয়াম পণ্য, ক্যাশ অন ডেলিভারি এবং দ্রুত শিপিং। আজই অর্ডার করুন mcmartlimited.com থেকে।" />
+    <meta name="author" content="MC Mart Limited" />
+
+    <meta name="theme-color" content="#1f7a4c" />
+
+    <!-- Pre-React paint: plain background, no spinner -->
+    <style>
+      html, body { margin: 0; background: #faf8f5; color: #1a1a1a; }
+      #root { min-height: 100vh; }
+    </style>
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://mcmartlimited.com/" />
+
+    <!-- Favicon: MC Mart brand mark (root, crawler-visible) -->
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Start downloading the landing page's main image right away (before
+         any JavaScript), so the biggest element paints as soon as the page
+         renders. "/" uses the last homepage choice saved in this browser. -->
+    <script>
+      (function () {
+        var img = {
+          '/p/prosta-genix-plus': '/lcp/prosta-hero-v2.webp',
+          '/p/prosta-genix-plus-offer': '/lcp/offer-doctor-v1.webp',
+          '/p/ultra-hot-premium-capsules': '/lcp/ultra-hero-v1.webp'
+        };
+        var p = location.pathname.replace(/\/+$/, '') || '/';
+        if (p === '/') {
+          p = '/p/prosta-genix-plus';
+          try {
+            var c = JSON.parse(localStorage.getItem('landing_product___homepage__') || 'null');
+            if (c && c.data && c.data[0] && c.data[0].slug) p = '/p/' + c.data[0].slug;
+          } catch (e) {}
+        }
+        if (img[p]) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'image'; l.href = img[p];
+          l.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(l);
+        }
+      })();
+    </script>
+
+    <!-- Preconnect to critical origins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Pixel will be lazy-loaded; warm the connection -->
+    <link rel="dns-prefetch" href="https://connect.facebook.net" />
+    <link rel="preconnect" href="https://connect.facebook.net" crossorigin />
+
+    <!-- Preload Bangla font for fast text rendering -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" /></noscript>
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MC Mart Limited" />
+    <meta property="og:url" content="https://mcmartlimited.com/" />
+    <meta property="og:title" content="MC Mart Limited — অরিজিনাল প্রিমিয়াম পণ্য" />
+    <meta property="og:description" content="বাংলাদেশে অরিজিনাল প্রিমিয়াম পণ্য, ক্যাশ অন ডেলিভারি এবং দ্রুত শিপিং।" />
+    <meta property="og:image" content="https://mcmartlimited.com/og-image-v2.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="bn_BD" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MC Mart Limited — অরিজিনাল প্রিমিয়াম পণ্য" />
+    <meta name="twitter:description" content="বাংলাদেশে অরিজিনাল প্রিমিয়াম পণ্য, ক্যাশ অন ডেলিভারি এবং দ্রুত শিপিং।" />
+    <meta name="twitter:image" content="https://mcmartlimited.com/og-image-v2.jpg" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.tsx"></script>
+    <!--
+      Meta Pixel, Google GTM/GA4, and TikTok Pixel are all loaded dynamically
+      from the React app once the admin's tracking config has been read from
+      Supabase. No tracking scripts here means: missing/empty config = no
+      script load = no console errors.
+    -->
+  </body>
+</html>

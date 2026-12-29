@@ -1,0 +1,113 @@
+/* Based on the supplied ProstaFreeSample.css, scoped to .pgs-page and tuned to reference-design.png.
+   Colours are intentionally literal: this page replicates a fixed client-supplied design. */
+.pgs-page{--pgs-green:#08752e;--pgs-deep:#075f25;--pgs-ink:#17211b;--pgs-muted:#68746c;--pgs-line:#d8e5d4;font-family:'Hind Siliguri',sans-serif;color:var(--pgs-ink);background:#fff;min-height:100vh;overflow-x:hidden}
+.pgs-page *{letter-spacing:0}
+.pgs-ico{width:1em;height:1em;flex:0 0 auto}
+
+.pgs-header{height:92px;padding:0 max(5.5vw,24px);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid #e7eee4}
+.pgs-brand{display:flex;align-items:center;gap:10px;font-size:27px;font-weight:800;color:var(--pgs-green);text-decoration:none;white-space:nowrap}
+.pgs-brand .pgs-ico{font-size:40px;color:#198638;fill:#198638;transform:rotate(-12deg)}
+.pgs-phone{display:flex;align-items:center;gap:14px;padding:12px 26px;border-radius:30px;background:var(--pgs-green);color:#fff;text-decoration:none;font-weight:800;font-size:20px;white-space:nowrap;box-shadow:0 4px 12px rgba(8,117,46,.18)}
+.pgs-phone .pgs-ico{font-size:22px;fill:currentColor;stroke-width:0}
+
+.pgs-hero{position:relative;background:#eff7e9 url('../assets/prosta-sample/hero-bg.svg') center/cover no-repeat}
+.pgs-hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff);pointer-events:none}
+.pgs-hero-inner{position:relative;z-index:1;max-width:1500px;min-height:610px;margin:auto;padding:40px 6% 36px;display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:32px}
+.pgs-copy{max-width:730px}
+.pgs-ribbon{display:inline-block;background:#e51d20;color:#fff;font-size:clamp(24px,3vw,38px);font-weight:800;line-height:1.45;padding:6px 34px 8px 30px;border-radius:16px 16px 16px 2px;margin-bottom:14px;transform:skewX(-10deg);box-shadow:0 5px 0 rgba(150,0,0,.08)}
+.pgs-ribbon>span{display:inline-block;transform:skewX(10deg)}
+.pgs-copy h1{font-size:clamp(36px,5vw,66px);line-height:1.3;margin:0 0 12px;font-weight:800;color:#171a18}
+.pgs-copy h1 em{font-style:normal;color:var(--pgs-green)}
+.pgs-nowrap{white-space:nowrap}
+.pgs-subtitle{font-size:clamp(18px,2.1vw,26px);line-height:1.45;color:#5f6a62;margin:0 0 18px;max-width:620px;font-weight:500}
+.pgs-features{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px}
+.pgs-features>div{display:flex;align-items:center;gap:13px;padding:12px 20px;border:2px solid #d7e6ce;border-radius:18px;background:rgba(255,255,255,.62)}
+.pgs-features b{font-size:19px;line-height:1.35;font-weight:600}
+.pgs-features .pgs-ico{font-size:40px;color:#198638}
+.pgs-features .pgs-leaf{fill:#198638;stroke:#fff;stroke-width:1.2}
+.pgs-cta{display:inline-flex;align-items:center;justify-content:center;gap:14px;margin-top:18px;padding:16px 40px;border:0;border-radius:999px;background:linear-gradient(90deg,#16a13a,#08752e);color:#fff;font:800 clamp(20px,2.3vw,28px)/1 'Hind Siliguri',sans-serif;cursor:pointer;box-shadow:0 10px 26px rgba(8,117,46,.28);animation:pgs-cta-glow 2.2s ease-in-out infinite}
+.pgs-cta .pgs-ico{font-size:1.3em;fill:#fff;stroke:#08752e;stroke-width:1.6}
+.pgs-cta:hover{transform:translateY(-2px)}
+.pgs-cta:active{transform:translateY(0)}
+@keyframes pgs-cta-glow{0%,100%{box-shadow:0 10px 26px rgba(8,117,46,.28),0 0 0 0 rgba(8,117,46,.38)}50%{box-shadow:0 10px 26px rgba(8,117,46,.28),0 0 0 14px rgba(8,117,46,0)}}
+@media(prefers-reduced-motion:reduce){.pgs-cta{animation:none}}
+.pgs-product-wrap{position:relative;display:flex;justify-content:center;align-items:center;min-height:500px}
+.pgs-product{width:auto;max-width:100%;height:530px;object-fit:contain;mix-blend-mode:multiply;border-radius:18px;
+  -webkit-mask-image:radial-gradient(ellipse 50% 56% at 50% 52%,#000 60%,transparent 99%);mask-image:radial-gradient(ellipse 50% 56% at 50% 52%,#000 60%,transparent 99%)}
+.pgs-free-badge{position:absolute;z-index:2;right:3%;top:2%;width:150px;height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;font-size:43px;font-weight:800;line-height:1.05;filter:drop-shadow(0 8px 14px rgba(23,103,46,.25))}
+.pgs-free-badge svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.pgs-free-badge small{font-size:24px;font-weight:700}
+
+.pgs-order{width:min(1450px,91.2%);margin:26px auto 0;padding:47px 30px 44px 31px;display:grid;grid-template-columns:262px 1fr;column-gap:42px;align-items:center;background:#fff url('../assets/prosta-sample/order-panel-bg.svg') center/cover no-repeat;border-radius:30px;box-shadow:0 15px 55px rgba(28,75,35,.09);position:relative;z-index:2}
+.pgs-order-prompt{align-self:stretch;min-height:288px;background:linear-gradient(145deg,#18852f,#056020);color:#fff;border-radius:30px;clip-path:polygon(0 0,84% 0,100% 50%,84% 100%,0 100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:28px 40px 28px 24px;font-size:28px;line-height:1.55}
+.pgs-order-prompt strong{font-weight:700}
+.pgs-order-prompt strong>span{display:block}
+.pgs-truck{font-size:58px;margin:0 0 14px 22px;stroke-width:1.6}
+.pgs-form{min-width:0;border-left:2px solid #e3e9e1;padding-left:30px;margin-left:-12px}
+.pgs-fields{display:grid;gap:30px}
+.pgs-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pgs-field-wrap{min-width:0}
+.pgs-field{position:relative;height:64px;display:flex;align-items:center;gap:14px;padding:0 20px;border:1.5px solid #d4dad4;border-radius:14px;background:#fff;min-width:0;transition:border-color .15s}
+.pgs-field:focus-within{border-color:var(--pgs-green);box-shadow:0 0 0 3px rgba(8,117,46,.12)}
+.pgs-field[data-invalid]{border-color:#d93a3a}
+.pgs-field>.pgs-ico{font-size:24px;color:var(--pgs-green);stroke-width:1.8}
+.pgs-field input{font:500 20px 'Hind Siliguri',sans-serif;border:0;outline:0;background:transparent;color:var(--pgs-ink);width:100%;min-width:0;height:100%}
+.pgs-field input::placeholder{color:#707770;opacity:1}
+.pgs-field input:focus,.pgs-field input:focus-visible{outline:none;box-shadow:none;border:0}
+.pgs-field input{-webkit-appearance:none;appearance:none;border-radius:0;padding:0}
+.pgs-field input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:var(--pgs-ink)}
+
+.pgs-error{margin:6px 4px 0;font-size:13px;line-height:1.4;color:#c62828}
+.pgs-alert{margin:16px 0 0;font-size:15px;line-height:1.5;color:#c62828}
+.pgs-submit{width:100%;height:73px;margin-top:32px;border:0;border-radius:14px;background:linear-gradient(90deg,#16832f,#087126);color:#fff;font:700 26px 'Hind Siliguri',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:16px;box-shadow:0 8px 20px rgba(10,111,42,.17)}
+.pgs-submit .pgs-ico{font-size:32px;fill:#fff;stroke:#087126;stroke-width:1.5;transform:rotate(12deg)}
+.pgs-submit:disabled{opacity:.65;cursor:wait}
+.pgs-price-note{grid-column:1/-1;margin:42px auto 0;width:min(860px,100%);min-height:66px;padding:12px 24px;border-radius:40px;background:#edf7e7;display:flex;align-items:center;justify-content:center;gap:20px;color:#3f4a42;font-size:20px;font-weight:600;text-align:center;flex-wrap:wrap}
+.pgs-price-note>span{display:flex;align-items:center;gap:10px}
+.pgs-price-note b{color:#075d22;font-weight:800}
+.pgs-price-note .pgs-fee-amt{color:#c62828;font-size:1.15em}
+.pgs-price-note i{height:28px;width:2px;background:#9bb79a}
+.pgs-price-note .pgs-ico{font-size:30px;color:var(--pgs-green);stroke-width:1.7}
+.pgs-fee-chip{display:inline-flex;align-items:center;gap:10px;margin:-14px 0 16px;padding:9px 18px;border-radius:999px;background:#fff4cc;border:2px solid #f0c33c;color:#5b3d00;font-size:19px;font-weight:700;line-height:1.35}
+.pgs-fee-chip b{color:#c62828;font-size:1.2em;font-weight:800}
+.pgs-fee-chip .pgs-ico{font-size:24px;color:#a86b00;flex:none}
+.pgs-fee-box{display:flex;gap:14px;align-items:center;margin-top:24px;padding:16px 18px;border-radius:14px;background:#fff6d6;border:2px solid #f0c33c;color:#4a3a12}
+.pgs-fee-box>.pgs-ico{font-size:30px;color:#c77700;flex:none}
+.pgs-fee-box strong{flex:1;font-size:22px;font-weight:800;color:#c62828;line-height:1.35}
+.pgs-success{grid-column:1/-1;text-align:center;padding:12px 0;font-size:18px;line-height:1.7}
+.pgs-success .pgs-ico{font-size:56px;color:var(--pgs-green);margin:0 auto 8px}
+.pgs-success-fee{margin:12px auto 0;max-width:520px;padding:10px 14px;border-radius:12px;background:#fff6d6;border:2px solid #f0c33c;color:#4a3a12;font-weight:600}
+.pgs-success-fee b{color:#c62828}
+.pgs-success h2{font-size:28px;font-weight:800;color:var(--pgs-green);margin:0 0 8px}
+.pgs-footer{text-align:center;padding:28px 16px;color:#718075;font-size:14px;border-top:1px solid #e4ebe1;margin-top:36px}
+.pgs-footer a{color:var(--pgs-green);font-weight:700;text-decoration:none}
+
+@media(max-width:900px){
+  /* On this page the header already carries the call number; the fixed dialer would sit on top of the trust badges. */
+  body:has(.pgs-page) [data-floating-contact]{opacity:0;visibility:hidden;pointer-events:none}
+  .pgs-header{height:72px;padding:0 20px}.pgs-brand{font-size:21px}.pgs-brand .pgs-ico{font-size:30px}.pgs-phone{font-size:14px;padding:10px 14px;gap:8px}.pgs-phone .pgs-ico{font-size:17px}
+  .pgs-hero-inner{min-height:auto;padding:34px 22px 24px;grid-template-columns:1fr;gap:10px}.pgs-copy{max-width:none}
+  .pgs-ribbon{font-size:22px;margin-bottom:15px;padding:4px 22px 6px}.pgs-copy h1{font-size:clamp(28px,7.4vw,48px);line-height:1.32;margin-bottom:12px}
+  .pgs-subtitle{font-size:16px;margin-bottom:18px}.pgs-features{gap:8px;flex-wrap:nowrap}.pgs-features>div{min-width:0;flex:1;padding:9px 10px;gap:7px;border-radius:14px}.pgs-features b{font-size:14px}.pgs-features .pgs-ico{font-size:28px}
+  .pgs-cta{width:100%;margin-top:16px;padding:15px 18px;font-size:19px;gap:10px;border-radius:16px}.pgs-cta .pgs-ico{font-size:22px}
+  .pgs-product-wrap{min-height:300px}.pgs-product{height:330px}.pgs-free-badge{width:100px;height:100px;font-size:29px;right:6%;top:2%}.pgs-free-badge small{font-size:16px}
+  .pgs-order{width:auto;margin:6px 14px 0;padding:18px 16px 20px;border-radius:24px;grid-template-columns:1fr;row-gap:18px}
+  .pgs-order-prompt{min-height:0;border-radius:18px;clip-path:polygon(0 0,94% 0,100% 50%,94% 100%,0 100%);flex-direction:row;align-items:center;gap:16px;font-size:21px;line-height:1.45;padding:14px 34px 14px 18px}.pgs-order-prompt strong>span{display:inline}.pgs-br-desktop{display:none}
+  .pgs-truck{font-size:40px;margin:0}
+  .pgs-form{border-left:0;padding-left:0;margin-left:0}.pgs-fields{gap:12px}.pgs-row{gap:12px}
+  .pgs-field{height:56px;padding:0 14px;gap:10px;border-radius:12px}.pgs-field>.pgs-ico{font-size:20px}.pgs-field input{font-size:16px}
+  .pgs-submit{height:58px;margin-top:16px;border-radius:12px;font-size:19px;gap:10px}.pgs-submit .pgs-ico{font-size:22px}
+  .pgs-price-note{margin-top:0;padding:10px 14px;min-height:unset;border-radius:16px;gap:2px 14px;font-size:15px;line-height:1.5}.pgs-price-note>span{gap:6px}.pgs-price-note i{display:none}.pgs-price-note .pgs-ico{font-size:20px}
+  .pgs-fee-chip{margin:-6px 0 16px;font-size:15px;padding:7px 12px;gap:7px}.pgs-fee-chip .pgs-ico{font-size:19px}
+  .pgs-fee-box{margin-top:14px;padding:12px;gap:10px}.pgs-fee-box>.pgs-ico{font-size:24px}.pgs-fee-box strong{font-size:18px}
+  .pgs-footer{margin-top:18px;padding-bottom:150px}
+}
+@media(max-width:600px){.pgs-row{grid-template-columns:1fr}}
+@media(max-width:420px){
+  .pgs-header{padding:0 14px}.pgs-brand{font-size:18px;gap:6px}.pgs-brand .pgs-ico{font-size:26px}.pgs-phone{font-size:13px;padding:9px 12px;gap:6px}
+  .pgs-hero-inner{padding:26px 16px 20px}.pgs-ribbon{font-size:20px}.pgs-copy h1{font-size:clamp(26px,7.6vw,32px)}.pgs-subtitle{font-size:15px}
+  .pgs-features>div{flex-direction:column;text-align:center;padding:8px 4px;gap:4px}.pgs-features b{font-size:12.5px}.pgs-features .pgs-ico{font-size:26px}
+  .pgs-cta{margin-top:13px;padding:13px 16px;font-size:17px;gap:8px}.pgs-cta .pgs-ico{font-size:19px}
+  .pgs-product-wrap{min-height:270px}.pgs-product{height:290px}.pgs-free-badge{width:88px;height:88px;font-size:26px;right:2%}.pgs-free-badge small{font-size:14px}
+  .pgs-order{margin:4px 10px 0;padding:14px 12px 16px}.pgs-order-prompt{font-size:18px;padding:12px 30px 12px 14px;gap:12px}.pgs-truck{font-size:34px}
+}

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-routes.mjs && node scripts/prerender.mjs && node scripts/verify-prerender.mjs",
+    "build:mcmart": "vite build -c mcmart/vite.config.ts",
+    "build": "vite build && node scripts/generate-routes.mjs && node scripts/prerender.mjs && node scripts/verify-prerender.mjs && vite build -c mcmart/vite.config.ts",
     "postbuild:prerender": "node scripts/generate-routes.mjs && node scripts/prerender.mjs && node scripts/verify-prerender.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",

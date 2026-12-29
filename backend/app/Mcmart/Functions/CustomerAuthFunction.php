@@ -59,7 +59,7 @@ final class CustomerAuthFunction extends EdgeFunction
             'expires_at' => now('UTC')->addMinutes((int) (($config['otp_expiry_minutes'] ?? 0) ?: 5))->format('Y-m-d H:i:s.u')]);
         $message = ($config['language'] ?? 'bn') === 'en'
             ? "MC Mart: Your verification code is $otp. Valid for 5 minutes. Do not share."
-            : "MC Mart: আপনার ভেরিফিকেশন কোড $otp। ৫ মিনিটের জন্য বৈধ। কাউকে শেয়ার করবেন না।";
+            : "MC Mart: আপনার ভেরিফিকেশন কোড {$otp}। ৫ মিনিটের জন্য বৈধ। কাউকে শেয়ার করবেন না।";
         $sent = ! empty($config['is_enabled'])
             && BulkSmsBd::send($phone, $message, (string) ($config['api_key'] ?? ''), (string) ($config['sender_id'] ?? ''), false)['success'];
         if (! $sent) {

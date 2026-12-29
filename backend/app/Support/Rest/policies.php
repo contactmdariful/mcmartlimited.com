@@ -47,12 +47,22 @@ return [
         'read' => 'staff', 'write' => 'staff',
         'public_read_where' => [['key', 'in', ['announcement_bar', 'site_info', 'shipping_rates', 'single_quantity_mode',
             'advance_payment_config', 'order_limit_config', 'meta_tracking_config', 'payment_gateway_public',
-            'clarity_config', 'purchase_info', 'tracking_hub']]],
+            'clarity_config', 'purchase_info', 'tracking_hub',
+            // MC Mart storefront
+            'theme_config', 'call_center_config', 'whatsapp_widget_config', 'checkout_otp_config', 'homepage_product']]],
     ],
     'theme_settings' => ['read' => 'public', 'write' => 'admin'],
     'storefront_revision' => ['read' => 'public', 'write' => 'none', 'public_read_where' => [['id', '=', 1]]],
     'newsletter_subscribers' => $staffAll + ['public_insert' => ['email' => ['email' => true, 'max_length' => 320]]],
     'payment_methods' => ['read' => 'staff', 'write' => 'staff', 'public_read_where' => [['is_enabled', '=', true]]],
+
+    // ---- MC Mart storefront & records ----
+    'landing_page_sections' => ['read' => 'staff', 'write' => 'staff', 'public_read_where' => [['is_active', '=', true]]],
+    'landing_settings' => $publicRead,
+    'branding' => $publicRead,
+    'ad_attribution_events' => $staffAll + ['public_insert' => ['session_id' => ['required' => true, 'trim_length' => [8, 128]]]],
+    'visitor_attributions' => ['read' => 'staff', 'write' => 'none'],
+    'call_click_events' => ['read' => 'staff', 'write' => 'none'],
 
     // ---- customers & orders ----
     'customers' => $staffAll + ['public_insert' => ['name' => ['trim_length' => [1, 200]], 'phone' => $phone]],

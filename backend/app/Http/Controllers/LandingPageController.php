@@ -23,6 +23,10 @@ class LandingPageController extends Controller
             report($e);
             $slug = null;
         }
+        // No ChinaStoreBD-style page chosen as home: MC Mart's own landing page (its product choice) is the home page.
+        if ($slug === null && is_file($mc = public_path('mc.html'))) {
+            return response((string) file_get_contents($mc), 200, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-cache']);
+        }
 
         return $this->page($slug, '/');
     }

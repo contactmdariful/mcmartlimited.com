@@ -1,0 +1,174 @@
+/* Hero action buttons on the classic PROSTA page (scoped .pg-hero-*). */
+.pg-hero-cta, .pg-hero-call {
+  position: relative; overflow: hidden; isolation: isolate; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  border-radius: 9999px; font-weight: 700; color: #fff; text-decoration: none;
+  white-space: nowrap; /* never break the label onto two lines */
+  font-family: "Hind Siliguri", system-ui, sans-serif;
+  transition: transform .2s, filter .2s;
+}
+/* Compact, content-sized buttons — the label/number is what stands out. */
+.pg-hero-cta {
+  padding: .7rem 1.3rem; font-size: clamp(1rem, 1.15vw, 1.1rem);
+  background: linear-gradient(180deg, #ff4b4b 0%, #d92027 55%, #b3141b 100%);
+  box-shadow: 0 4px 0 #8f0f15, 0 10px 22px -8px rgba(217, 32, 39, .6);
+  text-shadow: 0 1px 0 rgba(120, 0, 0, .45), 0 0 10px rgba(255, 255, 255, .25);
+  animation: pg-breathe 2.2s ease-in-out infinite, pg-shake 4.4s ease-in-out infinite 1s;
+}
+.pg-hero-call {
+  padding: .6rem 1.2rem .6rem .65rem; font-size: clamp(1.05rem, 1.25vw, 1.2rem); letter-spacing: .04em;
+  background: linear-gradient(180deg, #1fa055 0%, #0f7a3d 55%, #0b5e2f 100%);
+  box-shadow: 0 4px 0 #08431f, 0 10px 22px -10px rgba(15, 122, 61, .65);
+  text-shadow: 0 1px 0 rgba(0, 60, 20, .5);
+}
+.pg-hero-cta:hover, .pg-hero-call:hover { filter: brightness(1.06); transform: translateY(-2px); }
+.pg-hero-cta:active, .pg-hero-call:active { transform: translateY(2px); }
+.pg-hero-cta svg { width: 1.25em; height: 1.25em; flex: none; }
+.pg-hero-call b { font-weight: 700; color: #fff; }
+
+/* Layout: phones stack (not full width), desktop side by side. */
+.pg-hero-actions { display: flex; flex-direction: column; align-items: center; gap: .75rem; }
+.pg-hero-actions > * { width: min(100%, 19.5rem); }
+@media (min-width: 640px) {
+  .pg-hero-actions { flex-direction: row; flex-wrap: nowrap; }
+  .pg-hero-actions > * { width: auto; }
+}
+@media (min-width: 768px) { .pg-hero-actions { justify-content: flex-start; } }
+
+/* Round white icon badge on the call button, with a ringing pulse. */
+.pg-hero-call .pg-ring {
+  display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 9999px; flex: none;
+  background: #fff; color: #0f7a3d; animation: pg-ring 1.8s ease-in-out infinite;
+}
+.pg-hero-call .pg-ring svg { width: 1.05rem; height: 1.05rem; }
+
+/* Glassy top highlight + a light band sweeping across. */
+.pg-hero-cta::before, .pg-hero-call::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.06) 48%, rgba(255,255,255,0) 52%);
+}
+.pg-hero-cta::after, .pg-hero-call::after {
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 35%; z-index: 1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55) 50%, transparent);
+  transform: translateX(-160%) skewX(-18deg); animation: pg-shine 3.4s ease-in-out infinite;
+}
+.pg-hero-call::after { animation-delay: 1.6s; }
+
+@keyframes pg-shine { 0% { transform: translateX(-160%) skewX(-18deg); } 45%, 100% { transform: translateX(330%) skewX(-18deg); } }
+@keyframes pg-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.04; } }
+@keyframes pg-shake {
+  0%, 84%, 100% { rotate: 0deg; }
+  86% { rotate: -2deg; } 88% { rotate: 2deg; } 90% { rotate: -1.6deg; } 92% { rotate: 1.4deg; } 94% { rotate: -.8deg; } 96% { rotate: .5deg; }
+}
+@keyframes pg-ring {
+  0%, 60%, 100% { rotate: 0deg; box-shadow: 0 0 0 0 rgba(255,255,255,.7); }
+  5%, 15%, 25% { rotate: -14deg; } 10%, 20% { rotate: 14deg; }
+  30% { rotate: 0deg; box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-hero-cta, .pg-hero-call .pg-ring, .pg-hero-cta::after, .pg-hero-call::after { animation: none !important; }
+  .pg-hero-cta::after, .pg-hero-call::after { opacity: 0; }
+}
+
+/* ---------- Hero offer / price card ("সীমিত সময়ের বিশেষ অফার") ---------- */
+.pg-offer {
+  position: relative; width: 100%; max-width: 34rem;
+  margin-top: 2.1rem !important; /* beats the parent space-y-5 rule; room for the tab */
+  padding: 1.6rem .7rem .7rem; border-radius: 1.4rem;
+  background: linear-gradient(180deg, #f3faef, #e6f4e1);
+  border: 3px solid #0f7a2a;
+  box-shadow: 0 0 0 4px #fff inset, 0 14px 30px -14px rgba(15, 122, 42, .55);
+}
+.pg-offer-tab {
+  position: absolute; left: 50%; top: 0; translate: -50% -55%;
+  display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap;
+  padding: .45rem 1.3rem; border-radius: 1rem 1rem 1.4rem 1.4rem;
+  background: linear-gradient(180deg, #19802e, #0b5a1f);
+  color: #fff; font-weight: 800; font-size: clamp(.95rem, 3.6vw, 1.15rem);
+  box-shadow: 0 3px 0 #f5c400, 0 8px 18px -8px rgba(0, 0, 0, .45);
+}
+.pg-offer-tab svg { width: 1.35em; height: 1.35em; flex: none; }
+.pg-offer-body {
+  display: flex; align-items: center; gap: .6rem;
+  background: rgba(255, 255, 255, .8); border-radius: 1rem; padding: .75rem .7rem;
+}
+.pg-offer-old {
+  flex: 0 1 auto; display: flex; flex-direction: column; align-items: center;
+  padding-right: .7rem; border-right: 1.5px solid #0f7a2a55; line-height: 1.15; color: #111;
+}
+.pg-offer-old span { font-weight: 700; font-size: clamp(.75rem, 3vw, .95rem); white-space: nowrap; }
+.pg-offer-old s {
+  font-weight: 900; font-size: clamp(1.35rem, 5.6vw, 1.9rem); text-decoration: none; position: relative;
+}
+.pg-offer-old s::after {
+  content: ''; position: absolute; left: -6%; right: -6%; top: 52%; height: 3px; border-radius: 3px;
+  background: #e0141c; rotate: -10deg;
+}
+.pg-offer-now {
+  flex: 1 1 auto; position: relative; display: flex; flex-direction: column; align-items: center;
+  padding: 1.05rem .6rem .45rem; border-radius: .9rem;
+  background: linear-gradient(180deg, #fff35c, #ffd60a);
+  box-shadow: 0 6px 16px -8px rgba(160, 120, 0, .6), 0 0 0 1px #f2c200 inset;
+}
+.pg-offer-now-tag {
+  position: absolute; top: 0; translate: 0 -45%; white-space: nowrap;
+  padding: .12rem .9rem; border-radius: .55rem; background: #ffcc00; color: #111;
+  font-weight: 800; font-size: clamp(.8rem, 3.2vw, 1rem); box-shadow: 0 2px 6px -2px rgba(0,0,0,.3);
+}
+.pg-offer-now b {
+  font-weight: 900; line-height: 1; color: #c4060e; font-size: clamp(1.9rem, 8.4vw, 2.9rem);
+  text-shadow: 0 2px 0 rgba(255, 255, 255, .6);
+}
+.pg-offer-badge {
+  flex: none; position: relative; display: grid; place-items: center;
+  width: clamp(4.2rem, 17vw, 5.4rem); aspect-ratio: 1;
+  background: radial-gradient(circle at 35% 30%, #ff4a4a, #d10f17 60%, #a3070d);
+  /* scalloped "sale" seal */
+  clip-path: polygon(50% 0%,59% 6%,69% 3%,75% 11%,85% 11%,88% 21%,96% 26%,94% 36%,100% 44%,96% 53%,100% 62%,93% 69%,94% 79%,85% 83%,82% 93%,72% 93%,64% 100%,55% 95%,45% 100%,37% 94%,27% 96%,22% 87%,12% 84%,11% 74%,3% 68%,6% 58%,0% 50%,5% 41%,2% 31%,10% 25%,12% 15%,22% 12%,27% 3%,37% 6%,45% 0%);
+  filter: drop-shadow(0 4px 6px rgba(150, 0, 0, .35));
+  animation: pg-badge 2.4s ease-in-out infinite;
+}
+.pg-offer-badge span {
+  color: #fff; font-weight: 900; text-align: center; line-height: .95;
+  font-size: clamp(.95rem, 4.2vw, 1.25rem); text-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+}
+/* little yellow "burst" strokes */
+.pg-spark { position: relative; width: 14px; height: 14px; flex: none; }
+.pg-spark::before, .pg-spark::after {
+  content: ''; position: absolute; left: 0; height: 3px; width: 12px; border-radius: 3px; background: #ffd60a;
+}
+.pg-spark::before { top: 2px; rotate: 25deg; }
+.pg-spark::after { bottom: 2px; rotate: -25deg; }
+.pg-spark-r { scale: -1 1; }
+.pg-offer-badge .pg-spark-badge { position: absolute; top: -2px; right: -4px; display: none; }
+@keyframes pg-badge { 0%, 100% { scale: 1; rotate: -4deg; } 50% { scale: 1.07; rotate: 4deg; } }
+@media (prefers-reduced-motion: reduce) { .pg-offer-badge { animation: none; } }
+
+/* ---------- "সেবনের নিয়ম" highlighted instruction card ---------- */
+.pg-usage {
+  position: relative; display: flex; align-items: center; gap: 1.1rem;
+  padding: 1.4rem 1.5rem; border-radius: 1.25rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f9f2 100%);
+  border: 2px solid #0f7a3d; border-left-width: 8px;
+  box-shadow: 0 14px 30px -18px rgba(15, 122, 61, .55);
+}
+.pg-usage-icon {
+  flex: none; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 9999px;
+  background: linear-gradient(180deg, #1fa055, #0b5e2f); color: #fff;
+  box-shadow: 0 0 0 6px #e3f3e7;
+}
+.pg-usage-icon svg { width: 1.8rem; height: 1.8rem; }
+.pg-usage-text {
+  margin: 0; color: #1d2a22; font-weight: 600; line-height: 1.75;
+  font-size: clamp(1.08rem, 2.2vw, 1.35rem);
+}
+.pg-usage-text mark {
+  background: linear-gradient(180deg, transparent 55%, #ffe46b 55%); color: #0b5e2f;
+  font-weight: 700; padding: 0 .15em; border-radius: .2em;
+}
+.pg-usage-text span { display: block; margin-top: .35rem; font-size: .88em; font-weight: 500; color: #4a5a50; }
+.pg-usage-text span b { color: #0b5e2f; font-weight: 700; }
+@media (max-width: 639px) {
+  .pg-usage { flex-direction: column; text-align: center; gap: .8rem; padding: 1.3rem 1.1rem; border-left-width: 2px; border-top-width: 6px; }
+}

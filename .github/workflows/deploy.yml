@@ -100,6 +100,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx vite build
+          npx vite build -c mcmart/vite.config.ts
           tar -czf $RUNNER_TEMP/out/web.tar.gz -C dist .
           du -h $RUNNER_TEMP/out/web.tar.gz
 

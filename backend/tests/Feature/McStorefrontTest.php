@@ -133,4 +133,42 @@ class McStorefrontTest extends TestCase
         $this->assertNotEmpty($r->json('session.access_token'));
         $this->assertSame(hash('sha256', $r->json('otp_token')), DB::table('otp_verifications')->value('token_hash'));
     }
+
+    public function test_tracking_shows_details_only_with_the_phone_digits(): void
+    {
+        $this->order('01712345676')->assertOk();
+        $number = DB::table('orders')->value('order_number');
+        $this->fn('mc-track-order', ['order_number' => $number])->assertStatus(400);
+        $this->fn('mc-track-order', ['order_number' => $number, 'phone_last_4' => '0000'])->assertOk()->assertJson(['orders' => []]);
+        $this->fn('mc-track-order', ['order_number' => $number, 'phone_last_4' => '5676'])->assertOk()->assertJsonPath('orders.0.order_number', $number);
+        $r = $this->fn('mc-track-order', ['phone' => '01712345676'])->assertOk()->assertJson(['limited' => true]);
+        $this->assertArrayNotHasKey('customer_address', $r->json('orders.0'));
+    }
+
+    public function test_the_storefront_gets_no_secret_settings_after_finalize(): void
+    {
+        $this->setting('meta_tracking_config', ['pixel_id' => '123456', 'capi_access_token' => 'very-secret', 'server_capi_enabled' => true]);
+        $this->setting('payment_gateway', ['is_enabled' => true, 'is_sandbox' => false, 'uddoktapay_api_key' => 'gateway-secret']);
+        $this->artisan('mcmart:finalize')->assertExitCode(0);
+        $this->artisan('mcmart:finalize')->assertExitCode(0);
+        $body = $this->getJson('/rest/v1/site_settings?select=key,value', ['apikey' => 'public-anon-key'])->assertOk()->getContent();
+        $this->assertStringContainsString('payment_gateway_public', $body);
+        $this->assertStringNotContainsString('very-secret', $body);
+        $this->assertStringNotContainsString('gateway-secret', $body);
+        $config = $this->postJson('/rest/v1/rpc/get_public_tracking_config', [])->assertOk();
+        $config->assertJsonPath('meta.pixel_id', '123456');
+        $this->assertStringNotContainsString('very-secret', $config->getContent());
+        $this->assertStringContainsString('very-secret', (string) DB::table('site_settings')->where('key', 'meta_tracking_secrets')->value('value'));
+    }
+
+    public function test_the_visitor_record_keeps_the_first_values(): void
+    {
+        $session = 'vs_11111111-2222-3333-4444-555555555555';
+        $this->fn('mc-visitor-attribution', ['action' => 'track_visit', 'session_id' => $session, 'attribution' => ['fbclid' => 'first']])->assertOk();
+        $this->fn('mc-visitor-attribution', ['action' => 'track_call_click', 'session_id' => $session, 'attribution' => ['fbclid' => 'second'], 'clicked_phone_number' => '01700000000'])->assertOk();
+        $row = DB::table('visitor_attributions')->where('session_id', $session)->first();
+        $this->assertSame('first', $row->fbclid);
+        $this->assertSame(1, (int) $row->call_clicked);
+        $this->assertSame(1, DB::table('call_click_events')->count());
+    }
 }

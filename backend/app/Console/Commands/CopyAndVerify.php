@@ -24,7 +24,11 @@ class CopyAndVerify extends Command
             $options = ['--site-url' => $this->option('site-url')];
             $code = $this->call('zabely:import-supabase', $options + ['--force' => true, '--order-number-gap' => $this->option('order-number-gap')]);
 
-            return $code === self::SUCCESS ? $this->call('zabely:verify-import', $options) : $code;
+            if ($code === self::SUCCESS) {
+                $code = $this->call('zabely:verify-import', $options);
+            }
+            // After the comparison: it changes settings on purpose.
+            return $code === self::SUCCESS ? $this->call('mcmart:finalize', array_filter($options)) : $code;
         } finally {
             $source->rollBack(); // nothing was written: the transaction is read only
         }

@@ -1,0 +1,349 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* While a sample-form field is focused on phones, floating contact buttons step aside so they never cover inputs. */
+@media (max-width: 767px) {
+  body[data-sample-typing] [data-floating-contact] { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+/* MC Mart Limited – Organic / Natural Landing Page Design System */
+
+@layer base {
+  :root {
+    --background: 40 30% 97%;
+    --foreground: 30 10% 10%;
+
+    --card: 40 20% 99%;
+    --card-foreground: 30 10% 10%;
+
+    --popover: 40 20% 99%;
+    --popover-foreground: 30 10% 10%;
+
+    --primary: 142 72% 29%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 40 20% 93%;
+    --secondary-foreground: 30 10% 15%;
+
+    --muted: 40 15% 94%;
+    --muted-foreground: 30 5% 46%;
+
+    --accent: 38 92% 50%;
+    --accent-foreground: 30 10% 10%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 40 15% 88%;
+    --input: 40 15% 88%;
+    --ring: 142 72% 29%;
+
+    --radius: 0.75rem;
+
+    --chart-1: 142 72% 29%;
+    --chart-2: 38 92% 50%;
+    --chart-3: 25 80% 45%;
+    --chart-4: 160 60% 40%;
+    --chart-5: 350 60% 50%;
+
+    --sidebar-background: 40 20% 97%;
+    --sidebar-foreground: 30 8% 20%;
+    --sidebar-primary: 142 72% 29%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 40 15% 94%;
+    --sidebar-accent-foreground: 30 8% 20%;
+    --sidebar-border: 40 15% 88%;
+    --sidebar-ring: 142 72% 29%;
+  }
+
+  .dark {
+    --background: 30 10% 5%;
+    --foreground: 40 20% 95%;
+
+    --card: 30 10% 8%;
+    --card-foreground: 40 20% 95%;
+
+    --popover: 30 10% 8%;
+    --popover-foreground: 40 20% 95%;
+
+    --primary: 142 72% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 30 8% 14%;
+    --secondary-foreground: 40 15% 90%;
+
+    --muted: 30 8% 14%;
+    --muted-foreground: 40 10% 55%;
+
+    --accent: 38 92% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 30 8% 16%;
+    --input: 30 8% 16%;
+    --ring: 142 72% 40%;
+
+    --chart-1: 142 72% 40%;
+    --chart-2: 38 92% 55%;
+    --chart-3: 25 80% 50%;
+    --chart-4: 160 60% 45%;
+    --chart-5: 350 60% 55%;
+
+    --sidebar-background: 30 10% 4%;
+    --sidebar-foreground: 40 15% 85%;
+    --sidebar-primary: 142 72% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 30 8% 12%;
+    --sidebar-accent-foreground: 40 15% 85%;
+    --sidebar-border: 30 8% 16%;
+    --sidebar-ring: 142 72% 40%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html, body {
+    @apply bg-background text-foreground;
+    font-family: "Hind Siliguri", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Reserve space during hydration to prevent CLS */
+  #root {
+    min-height: 100vh;
+  }
+}
+
+/* Skip rendering work for off-screen sections (~30-40% TBT savings on long pages) */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 800px;
+}
+
+/* Typography – Hind Siliguri loaded via ThemeContext */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ─── Utility classes ─── */
+@layer components {
+  .glass-card {
+    @apply bg-card/60 backdrop-blur-xl border border-border/50;
+  }
+
+  .gradient-text {
+    color: hsl(var(--primary));
+  }
+
+  .tech-glow {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.15), 0 0 60px hsl(var(--primary) / 0.05);
+  }
+
+  .glow-border {
+    position: relative;
+  }
+
+  .glow-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: hsl(var(--primary) / 0.3);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .glow-border:hover::before {
+    opacity: 1;
+  }
+
+  .glass-nav {
+    @apply bg-background/95 backdrop-blur-md border-t border-border/30;
+  }
+
+  .shimmer-bar {
+    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.3), transparent);
+    background-size: 200% 100%;
+    animation: shimmer-slide 3s ease-in-out infinite;
+  }
+
+  /* Landing page specific */
+  .landing-section {
+    @apply py-12 md:py-20;
+  }
+
+  .landing-container {
+    @apply mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10 xl:px-12;
+  }
+
+  .landing-container-wide {
+    @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-12;
+  }
+
+  /* ─── Admin Panel Utilities ─── */
+  .admin-card {
+    @apply rounded-xl border border-border/60 bg-card shadow-sm transition-all duration-200;
+  }
+
+  .admin-card:hover {
+    @apply shadow-md;
+  }
+
+  .admin-table-row {
+    @apply transition-colors duration-150;
+  }
+
+  .admin-table-row:hover {
+    background-color: hsl(var(--muted) / 0.4);
+  }
+
+  .admin-table-row:nth-child(even) {
+    background-color: hsl(var(--muted) / 0.15);
+  }
+
+  .admin-header {
+    @apply border-b border-border/60 bg-background/80 backdrop-blur-sm;
+  }
+
+  .admin-sidebar-active {
+    @apply bg-primary/10 text-primary font-semibold border-l-2 border-primary;
+  }
+
+  .admin-stat-card {
+    @apply rounded-xl border border-border/60 bg-card shadow-sm transition-all duration-200 overflow-hidden;
+  }
+
+  .admin-stat-card:hover {
+    @apply shadow-md;
+  }
+
+  .admin-filter-bar {
+    @apply bg-muted/30 rounded-xl p-3 sm:p-4 border border-border/40;
+  }
+
+  .admin-page-enter {
+    animation: admin-fade-in 0.2s ease-out;
+  }
+}
+
+@keyframes admin-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Animations ─── */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 15px hsl(var(--primary) / 0.2); }
+  50% { box-shadow: 0 0 30px hsl(var(--primary) / 0.4); }
+}
+
+@keyframes slide-up {
+  0% { transform: translateY(20px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes shimmer-slide {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes scale-in {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s ease-out;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print styles for PDF export */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .report-print-area,
+  .report-print-area * {
+    visibility: visible;
+  }
+
+  .report-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 20px;
+  }
+
+  .report-print-area button,
+  .report-print-area input {
+    display: none !important;
+  }
+
+  .report-print-area table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .report-print-area th,
+  .report-print-area td {
+    border: 1px solid #ddd;
+    padding: 6px 8px;
+  }
+
+  .report-print-area th {
+    background-color: #f3f4f6 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .report-print-area .recharts-wrapper {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Smooth scrolling for landing pages */
+html {
+  scroll-behavior: smooth;
+}

@@ -35,6 +35,9 @@ Options -MultiViews -Indexes +SymLinksIfOwnerMatch
     RewriteRule ^(shop|cart|checkout|product|category|brand|account|customer)(/|$) / [R=302,L]
     RewriteRule ^my-orders/?$ /track-order [R=302,L]
 
+    # MC Mart's pages: its landing pages (/p/…, the links used in running ads), order result and tracking
+    RewriteRule ^(p/[^/]+|home|order-success|track-order|payment-success|payment-cancel)/?$ mc.html [L]
+
     # Home: the landing page chosen in the admin → Laravel
     RewriteRule ^$ index.php [L]
     # Landing pages → Laravel (puts the page's own data and code preloads in the HTML, so it opens without a spinner)
@@ -60,9 +63,9 @@ Options -MultiViews -Indexes +SymLinksIfOwnerMatch
     <FilesMatch "\.(jpe?g|png|webp|gif|avif|svg|ico)$">
         Header set Cache-Control "public, max-age=2592000"
     </FilesMatch>
-    <Files "index.html">
+    <FilesMatch "^(index|mc)\.html$">
         Header set Cache-Control "no-cache"
-    </Files>
+    </FilesMatch>
     # __NOINDEX__
 </IfModule>
 

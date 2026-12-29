@@ -43,7 +43,7 @@ final class AbandonedCheckoutFunction extends EdgeFunction
             $p = is_string($id) ? DB::table('products')->where('id', $id)->where('is_active', 1)->first(['id', 'name', 'name_en', 'price']) : null;
             $q = (int) ($item['quantity'] ?? 0);
             if ($p && $q >= 1 && $q <= 50) {
-                $cart[] = ['productId' => $p->id, 'name' => $p->name_en ?: ($p->name ?: 'Product'), 'price' => (float) $p->price, 'quantity' => $q];
+                $cart[] = ['productId' => $p->id, 'productName' => $p->name_en ?: ($p->name ?: 'Product'), 'price' => (float) $p->price, 'quantity' => $q];
             }
         }
         if ($cart === []) {
