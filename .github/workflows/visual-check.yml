@@ -11,6 +11,8 @@ jobs:
   look:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
     defaults:
       run:
         shell: bash ${{ github.workspace }}/.github/redact-run.sh {0}
@@ -30,8 +32,16 @@ jobs:
         env:
           HOST: ${{ secrets.SSH_HOST }}
         run: node check.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shots
-          path: .github/visual/shots
-          retention-days: 1
+      # public pages only; put on a throw-away branch (deleted after looking) so they can be fetched with git
+      - name: Certificate, DNS and pictures
+        env:
+          HOST: ${{ secrets.SSH_HOST }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo | openssl s_client -connect "$HOST:443" -servername mcmartlimited.com 2>/dev/null | openssl x509 -noout -issuer -subject -enddate -ext subjectAltName || echo "no certificate"
+          echo "nameservers: $(dig +short NS mcmartlimited.com | tr '\n' ' ')"
+          echo "dns points at this server: $([ "$(dig +short A mcmartlimited.com | head -1)" = "$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')" ] && echo yes || echo no)"
+          echo "site answers now with: $(curl -sI --max-time 20 https://mcmartlimited.com | grep -iE '^(HTTP|server)' | tr -d '\r' | tr '\n' ' ')"
+          cd .github/visual/shots && git init -q && git checkout -q --orphan shots && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" shots
