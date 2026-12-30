@@ -1,0 +1,58 @@
+# Brings orders that customers placed on the old site after the data copy (cached DNS) into the new
+# database. Supabase is only read; orders already there are skipped. Nothing is sent to anyone.
+name: Copy late orders from the old site
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "UTC time of the final data copy"
+        required: true
+        default: "2026-12-30T06:32:00Z"
+permissions:
+  contents: read
+concurrency: deploy-server
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, pdo_pgsql, mbstring
+      - name: Copy them through an SSH tunnel to the server's database
+        env:
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          PASS: ${{ secrets.SSH_KEY_PASSPHRASE }}
+          HOST: ${{ secrets.SSH_HOST }}
+          PORT: ${{ secrets.SSH_PORT }}
+          USER_: ${{ secrets.SSH_USER }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          DB_CONNECTION: mariadb
+          DB_HOST: 127.0.0.1
+          DB_PORT: 13306
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          APP_URL: https://mcmartlimited.com
+          LOG_CHANNEL: 'null'
+          SINCE: ${{ inputs.since }}
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress -q
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          K=$(printf '%s\n' "$KEY" | tr -d '\r' | sed '/^[[:space:]]*$/d')
+          printf '%s\n' "$K" | grep -q -- '-----BEGIN' || K=$(printf -- '-----BEGIN OPENSSH PRIVATE KEY-----\n%s\n-----END OPENSSH PRIVATE KEY-----' "$K")
+          printf '%s\n' "$K" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          ssh-keygen -y -P "" -f ~/.ssh/deploy >/dev/null 2>&1 || ssh-keygen -p -q -P "$PASS" -N "" -f ~/.ssh/deploy
+          ssh -i ~/.ssh/deploy -p ${PORT:-22} -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ExitOnForwardFailure=yes -f -N -L 13306:127.0.0.1:3306 $USER_@$HOST
+          php artisan key:generate --show >/dev/null
+          export APP_KEY="base64:$(head -c32 /dev/urandom | base64)"
+          # the log is public: only the number of orders, never an error text (it can carry customer data)
+          php artisan zabely:catch-up-orders --since="$SINCE" > /tmp/out 2>&1; code=$?
+          if grep -q '^no new orders' /tmp/out; then echo "no new orders on the old site"
+          elif grep -q '^copied ' /tmp/out; then echo "late order(s): copied"
+          else echo "nothing copied"; fi
+          grep -q 'not copied' /tmp/out && echo "some orders failed: $(grep -oE 'SQLSTATE\[[A-Z0-9]+\]' /tmp/out | sort -u | tr '\n' ' ')"
+          [ $code = 0 ] || { echo "exit $code $(grep -oE 'SQLSTATE\[[A-Z0-9]+\]( \[[0-9]+\])?' /tmp/out | sort -u | tr '\n' ' ')"; exit 1; }
