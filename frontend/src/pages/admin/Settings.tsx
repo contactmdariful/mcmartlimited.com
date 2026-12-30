@@ -42,6 +42,7 @@ import OrderTeamSettingsCard from '@/components/admin/settings/OrderTeamSettings
 import MetaTrackingSettings from '@/components/admin/settings/MetaTrackingSettings';
 import AdSpendSettings from '@/components/admin/settings/AdSpendSettings';
 import ClaritySettings from '@/components/admin/settings/ClaritySettings';
+import SiteButtonsSettings from '@/components/admin/settings/SiteButtonsSettings';
 import Ga4Settings from '@/components/admin/settings/tracking/Ga4Settings';
 import GoogleAdsSettings from '@/components/admin/settings/tracking/GoogleAdsSettings';
 import GtmSettings from '@/components/admin/settings/tracking/GtmSettings';
@@ -965,6 +966,7 @@ const Settings = () => {
       case 'fraud-check': return 'Fraud Check Settings';
       case 'colors': return 'Colors Management';
       case 'clarity': return 'Microsoft Clarity';
+      case 'site-buttons': return 'ওয়েবসাইট বাটন ও OTP';
       case 'ga4': case 'google-ads': case 'gtm': case 'tiktok': case 'utm': return TRACKING_TABS[activeTab].title;
       case 'purchase-info': return 'Delivery & Guarantee';
       default: return 'Settings';
@@ -987,6 +989,7 @@ const Settings = () => {
       case 'fraud-check': return 'Configure Steadfast portal credentials for fraud checking';
       case 'colors': return 'Manage product colors for your store';
       case 'clarity': return 'Visitor recordings and heatmaps for the storefront';
+      case 'site-buttons': return 'চেকআউট OTP, Call ও WhatsApp বাটন';
       case 'ga4': case 'google-ads': case 'gtm': case 'tiktok': case 'utm': return TRACKING_TABS[activeTab].description;
       case 'purchase-info': return 'Delivery time, payment and return promises on product pages';
       default: return 'Manage your store settings';
@@ -1767,6 +1770,7 @@ const Settings = () => {
         {activeTab === 'email' && <EmailSettings />}
         {activeTab === 'order-team' && <OrderTeamSettingsCard />}
         {activeTab === 'clarity' && <ClaritySettings />}
+        {activeTab === 'site-buttons' && <SiteButtonsSettings />}
         {activeTab === 'ga4' && <Ga4Settings />}
         {activeTab === 'google-ads' && <GoogleAdsSettings />}
         {activeTab === 'gtm' && <GtmSettings />}
