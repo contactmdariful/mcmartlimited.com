@@ -131,15 +131,26 @@ final class Uddoktapay extends EdgeFunction
         if (! $invoice) {
             return $this->json(['success' => false, 'message' => 'Invoice ID required'], 400);
         }
-        $payment = DB::table('payments')->where('transaction_id', $invoice)->where('status', 'pending')->first(['id', 'order_id']);
+        $payment = DB::table('payments')->where('transaction_id', $invoice)->whereIn('status', ['pending', 'completed'])->first(['id', 'order_id', 'status']);
         if (! $payment) {
             return $this->json(['success' => false, 'message' => 'Invalid or already processed invoice'], 400);
         }
+        // the gateway's webhook often gets there before the customer does: that is still a success
+        if ($payment->status === 'completed') {
+            $o = DB::table('orders')->where('id', $payment->order_id)->first(['order_number', 'advance_payment_amount']);
+
+            return $this->json(['success' => true, 'status' => 'COMPLETED', 'order_number' => $o?->order_number,
+                'amount' => (float) ($o?->advance_payment_amount ?? 0) ?: null, 'already_processed' => true]);
+        }
         $result = $api("$apiUrl/verify-payment", ['invoice_id' => $invoice])->json();
         if (($result['status'] ?? null) === 'COMPLETED') {
+            if (! $this->covers($payment->order_id, $result)) {
+                return $this->json(['success' => false, 'status' => 'MISMATCH', 'message' => 'Payment does not match order'], 400);
+            }
             $number = $this->markPaid($payment->order_id, (string) $invoice, $result);
 
-            return $this->json(['success' => true, 'status' => 'COMPLETED', 'order_number' => $number]);
+            return $this->json(['success' => true, 'status' => 'COMPLETED', 'order_number' => $number,
+                'amount' => isset($result['amount']) ? (float) $result['amount'] : null]);
         }
 
         return $this->json(array_filter(['success' => false, 'status' => $result['status'] ?? null, 'message' => $result['message'] ?? null], fn ($v) => $v !== null));
@@ -153,7 +164,10 @@ final class Uddoktapay extends EdgeFunction
             // Never trust the posted body: ask UddoktaPay about this invoice.
             $verified = $api("$apiUrl/verify-payment", ['invoice_id' => $invoice])->json();
             $verifiedOrder = is_array($verified['metadata'] ?? null) ? ($verified['metadata']['order_id'] ?? null) : null;
-            if (($verified['status'] ?? null) === 'COMPLETED' && (string) $verifiedOrder === (string) $orderId) {
+            if (($verified['status'] ?? null) === 'COMPLETED' && (string) $verifiedOrder === (string) $orderId && $this->covers((string) $orderId, $verified)) {
+                if (DB::table('payments')->where('transaction_id', $invoice)->where('status', 'completed')->exists()) {
+                    return $this->json(['success' => true]); // already recorded
+                }
                 $this->markPaid((string) $orderId, (string) $invoice, $verified);
             } else {
                 Log::error('UDDOKTAPAY_WEBHOOK_UNVERIFIED');
@@ -163,11 +177,19 @@ final class Uddoktapay extends EdgeFunction
         return $this->json(['success' => true]);
     }
 
+    /** Did the gateway receive at least what this order asked for in advance? */
+    private function covers(string $orderId, array $gateway): bool
+    {
+        $owed = (float) DB::table('orders')->where('id', $orderId)->value('advance_payment_amount');
+
+        return ! isset($gateway['amount']) || (float) $gateway['amount'] + 0.5 >= $owed;
+    }
+
     private function markPaid(string $orderId, string $invoice, array $gateway): ?string
     {
         DB::transaction(function () use ($orderId, $invoice, $gateway) {
             Rows::update('payments', ['transaction_id' => $invoice], ['status' => 'completed', 'gateway_response' => $gateway]);
-            Rows::update('orders', ['id' => $orderId], ['advance_payment_status' => 'paid', 'payment_transaction_id' => $invoice, 'status' => 'confirmed']);
+            Rows::update('orders', ['id' => $orderId], ['advance_payment_status' => 'paid', 'payment_status' => 'paid', 'payment_transaction_id' => $invoice, 'status' => 'confirmed']);
         });
 
         return DB::table('orders')->where('id', $orderId)->value('order_number');

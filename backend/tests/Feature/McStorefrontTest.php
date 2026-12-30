@@ -181,4 +181,20 @@ class McStorefrontTest extends TestCase
         $c = DB::table('couriers')->where('code', 'steadfast')->first();
         $this->assertSame(['k1', 's1'], [$c->api_key, $c->api_secret]);
     }
+
+    public function test_advance_payment_stays_successful_when_the_webhook_came_first(): void
+    {
+        DB::table('site_settings')->updateOrInsert(['key' => 'payment_gateway'], ['id' => (string) Str::uuid(),
+            'value' => json_encode(['is_enabled' => true, 'uddoktapay_api_key' => 'k', 'uddoktapay_api_url' => 'https://pay.test/api'])]);
+        $id = (string) Str::uuid();
+        DB::table('orders')->insert(['id' => $id, 'order_number' => 'SM-PAY1', 'customer_name' => 'R', 'customer_phone' => '01712345678',
+            'customer_address' => 'Mirpur 10, Dhaka', 'subtotal' => 1000, 'total' => 1060, 'requires_advance_payment' => 1, 'advance_payment_amount' => 100]);
+        DB::table('payments')->insert(['id' => (string) Str::uuid(), 'order_id' => $id, 'amount' => 100, 'method' => 'uddoktapay', 'transaction_id' => 'INV1', 'status' => 'pending']);
+        \Illuminate\Support\Facades\Http::fake(['pay.test/*' => \Illuminate\Support\Facades\Http::response(['status' => 'COMPLETED', 'amount' => '100', 'metadata' => ['order_id' => $id]])]);
+
+        $this->postJson('/functions/v1/uddoktapay?action=webhook', ['status' => 'COMPLETED', 'invoice_id' => 'INV1', 'metadata' => ['order_id' => $id]])->assertOk();
+        $this->assertSame('paid', DB::table('orders')->where('id', $id)->value('payment_status'));
+        $this->postJson('/functions/v1/uddoktapay', ['action' => 'verify', 'invoice_id' => 'INV1'])
+            ->assertOk()->assertJsonPath('success', true)->assertJsonPath('order_number', 'SM-PAY1');
+    }
 }
