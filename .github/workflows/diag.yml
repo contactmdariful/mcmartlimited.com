@@ -27,4 +27,4 @@ jobs:
           $S "cat > ~/meta-diag.sh" < deploy/diag/meta.sh
           esc() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
           printf '[client]\nuser=%s\npassword=%s\ndatabase=%s\n' "$(esc "$DB_USERNAME")" "$(esc "$DB_PASSWORD")" "$DB_DATABASE" \
-            | $S 'bash ~/meta-diag.sh; rm -f ~/meta-diag.sh' | openssl smime -encrypt -binary -aes256 -outform DER deploy/diag/diag.crt | base64 -w0 | sed 's/^/ENC:/'; echo
+            | $S 'bash ~/meta-diag.sh; rm -f ~/meta-diag.sh' | openssl smime -encrypt -binary -aes256 -outform DER deploy/diag/diag.crt | base64 -w200 | sed 's/^/ENC:/'
