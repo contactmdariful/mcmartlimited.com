@@ -18,7 +18,9 @@ CNF=$(mktemp); chmod 600 "$CNF"; cat > "$CNF"
 echo "database tables: $(mysql --defaults-extra-file="$CNF" -N -e 'select count(*) from information_schema.tables where table_schema = database()' 2>/dev/null || echo 'cannot read')"
 echo "database server: $(mysql --defaults-extra-file="$CNF" -N -e 'select version()' 2>/dev/null)"
 q() { mysql --defaults-extra-file="$CNF" -N -e "$1" 2>/dev/null; }
-echo "orders placed on this server after the data copy: $(q "select if(count(*)>0,'YES','none') from orders where created_at > '2026-12-29 22:00:00'")"
+C=$(cat "$HOME/mcmart-app/shared/.copied.new" 2>/dev/null || echo '2026-12-29 22:00:00')
+echo "orders taken by this server since the last copy: $(q "select if(count(*)>0,'YES','none') from orders where created_at > '$C'")"
+echo "orders old-site late order: $(q "select if(count(*)>0,'present here','MISSING here') from orders where md5(order_number)='95f2db947aec553c4a88f42f7f8f4577'")"
 echo "shop marked live: $([ -f "$HOME/mcmart-app/shared/.live" ] && echo yes || echo no)"
 echo "scheduler line: $(crontab -l 2>/dev/null | grep -q mcmart-scheduler && echo installed || echo none)"
 rm -f "$CNF"
