@@ -243,7 +243,9 @@ class RemainingFunctionsTest extends TestCase
         $this->fn('uddoktapay', ['action' => 'verify', 'invoice_id' => 'INV1'])->assertOk()->assertJson(['status' => 'COMPLETED', 'order_number' => '300']);
         $this->assertSame(['confirmed', 'paid', 'INV1'], array_values((array) DB::table('orders')->where('id', $order)->first(['status', 'advance_payment_status', 'payment_transaction_id'])));
         $this->assertSame('completed', DB::table('payments')->value('status'));
-        $this->fn('uddoktapay', ['action' => 'verify', 'invoice_id' => 'INV1'])->assertStatus(400); // no longer pending
+        // a reload of the thank-you page (or the webhook having been first) is still a success
+        $this->fn('uddoktapay', ['action' => 'verify', 'invoice_id' => 'INV1'])->assertOk()->assertJson(['success' => true, 'already_processed' => true]);
+        $this->fn('uddoktapay', ['action' => 'verify', 'invoice_id' => 'OTHER'])->assertStatus(400);
     }
 
     // --- low stock, sitemap, feed, backfill ---------------------------------------------------------

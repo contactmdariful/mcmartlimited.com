@@ -19,6 +19,8 @@ class McStorefrontTest extends TestCase
     /** @var array<string, array{0: int, 1: int}> phone => [delivered, cancelled] the courier service knows */
     private array $history = [];
 
+    private array $gateway = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -32,6 +34,9 @@ class McStorefrontTest extends TestCase
         $this->setting('order_limit_config', ['is_enabled' => true, 'max_orders' => 1, 'time_window_hours' => 72]);
         $this->setting('shipping_rates', ['inside_dhaka' => 60, 'outside_dhaka' => 120]);
         Http::fake(function ($request) {
+            if (str_contains($request->url(), 'pay.test')) {
+                return Http::response($this->gateway, 200);
+            }
             if (! str_contains($request->url(), 'bdcourier')) {
                 return Http::response([], 200);
             }
@@ -190,7 +195,7 @@ class McStorefrontTest extends TestCase
         DB::table('orders')->insert(['id' => $id, 'order_number' => 'SM-PAY1', 'customer_name' => 'R', 'customer_phone' => '01712345678',
             'customer_address' => 'Mirpur 10, Dhaka', 'subtotal' => 1000, 'total' => 1060, 'requires_advance_payment' => 1, 'advance_payment_amount' => 100]);
         DB::table('payments')->insert(['id' => (string) Str::uuid(), 'order_id' => $id, 'amount' => 100, 'method' => 'uddoktapay', 'transaction_id' => 'INV1', 'status' => 'pending']);
-        \Illuminate\Support\Facades\Http::fake(['pay.test/*' => \Illuminate\Support\Facades\Http::response(['status' => 'COMPLETED', 'amount' => '100', 'metadata' => ['order_id' => $id]])]);
+        $this->gateway = ['status' => 'COMPLETED', 'amount' => '100', 'metadata' => ['order_id' => $id]];
 
         $this->postJson('/functions/v1/uddoktapay?action=webhook', ['status' => 'COMPLETED', 'invoice_id' => 'INV1', 'metadata' => ['order_id' => $id]])->assertOk();
         $this->assertSame('paid', DB::table('orders')->where('id', $id)->value('payment_status'));
