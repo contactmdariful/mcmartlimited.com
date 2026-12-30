@@ -102,6 +102,11 @@ if [ "${IMPORT:-0}" = "1" ]; then
   mkdir -p "$APP/shared/backups" && chmod 700 "$APP/shared/backups"
   mysqldump --defaults-extra-file="$CNF" --single-transaction --no-tablespaces "$(sed -n 's/^database=//p' "$CNF")" 2>/dev/null | gzip > "$APP/shared/backups/before-copy-$RELEASE.sql.gz" || log "no backup of the old copy"
   ls -1t "$APP/shared/backups"/before-copy-*.sql.gz | tail -n +3 | xargs -r rm -f
+  # orders taken by this server since the last copy would be overwritten: stop instead
+  since=$(cat "$APP/shared/.copied" 2>/dev/null || echo '2026-12-29 22:00:00')
+  fresh=$(mysql --defaults-extra-file="$CNF" -N -e "select count(*) from orders where created_at > '$since'" 2>/dev/null || echo 0)
+  [ "$fresh" = "0" ] || { log "this server already has its own orders: data copy refused"; exit 1; }
+  date -u '+%Y-%m-%d %H:%M:%S' > "$APP/shared/.copied.new"
   gunzip -c "$IN/data.sql.gz" | mysql --defaults-extra-file="$CNF"
   rm -f "$CNF"
   log "loading the images"
