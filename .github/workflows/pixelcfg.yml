@@ -1,0 +1,13 @@
+name: Read the Pixel's public browser configuration
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsSL -A 'Mozilla/5.0' "https://connect.facebook.net/signals/config/2385564081969354?v=2.9.200&r=stable&domain=mcmartlimited.com" -o c.js
+          wc -c c.js
+          echo "PURCHASE: $(grep -oE '.{0,300}Purchase.{0,300}' c.js | head -20)"
+          echo "OPTIN: $(grep -oE 'fbq\.loadPlugin\("[a-zA-Z0-9_]+"\)|config\.set\("[0-9]+", "[a-zA-Z]+"|optIn\("[0-9]+", "[A-Za-z0-9]+", true\)|"iwlExtractors".{0,200}|"eventSetupTool.{0,200}' c.js | sort -u | tr '\n' ' ')"
