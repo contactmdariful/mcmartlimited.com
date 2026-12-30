@@ -80,6 +80,12 @@ class CatchUpOrders extends Command
                         DB::table($t)->insertOrIgnore($this->row($t, $r, $conv));
                     }
                 }
+                // the old site already sent this Purchase: never send it again
+                if (($order->purchase_event_status ?? null) === 'sent' && Schema::hasTable('fb_purchase_events')
+                    && ! DB::table('fb_purchase_events')->where('order_id', $id)->exists()) {
+                    DB::table('fb_purchase_events')->insert(['id' => (string) \Illuminate\Support\Str::uuid(), 'order_id' => $id,
+                        'event_id' => "purchase_$id", 'status' => 'sent', 'sent_at' => now('UTC')->format('Y-m-d H:i:s.u')]);
+                }
                 foreach (DB::table('order_items')->where('order_id', $id)->get(['product_id', 'color', 'quantity']) as $it) {
                     $this->takeStock($it->product_id, $it->color, (int) $it->quantity);
                 }
