@@ -66,3 +66,7 @@ $show('pathao (login)', function () use ($p) {
 });
 PHP
 )
+
+L="$HOME/mcmart-app/shared/storage/logs"
+echo "errorlog: $(cat "$L"/*.log 2>/dev/null | grep -E '\.(ERROR|CRITICAL|EMERGENCY):' | sed -E 's/^\[[^]]*\] [a-z]+\.//; s/(SQLSTATE\[[A-Z0-9]+\])[^{]*/\1/' | cut -c1-90 | sed -E 's/[0-9]{5,}/N/g' | sort | uniq -c | sort -rn | head -8 | tr '\n' ';')"
+[ -d "$HOME/mcmart-app/current" ] && echo "errorlog-scheduler: $(cd "$HOME/mcmart-app/current" && ${PHP:-php} artisan schedule:list 2>/dev/null | grep -c . ) scheduled jobs; maintenance: $(ls "$HOME"/mcmart-app/shared/storage/framework/down 2>/dev/null || echo off)"
