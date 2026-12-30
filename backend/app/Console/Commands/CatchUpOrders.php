@@ -21,7 +21,7 @@ class CatchUpOrders extends Command
     protected $description = 'Copy orders placed on the old Supabase site after the switch-over';
 
     /** Rows that belong to an order and are copied with it (never SMS jobs or the Meta outbox: those would send again). */
-    private const CHILDREN = ['order_items', 'order_events', 'payments', 'order_advance_payments', 'fb_purchase_events', 'meta_event_log'];
+    private const CHILDREN = ['order_items', 'order_events', 'payments', 'order_advance_payments', 'fb_purchase_events', 'meta_event_log', 'coupon_usage', 'order_attribution_snapshot'];
 
     public function handle(): int
     {
@@ -72,6 +72,10 @@ class CatchUpOrders extends Command
                 }
                 DB::table('orders')->insert($this->row('orders', $order, $conv));
                 foreach (self::CHILDREN as $t) {
+                    // the old project does not have every table this site has, and the other way round
+                    if (! $src->getSchemaBuilder()->hasTable($t) || ! Schema::hasTable($t)) {
+                        continue;
+                    }
                     foreach ($src->table($t)->where('order_id', $id)->get() as $r) {
                         DB::table($t)->insertOrIgnore($this->row($t, $r, $conv));
                     }
