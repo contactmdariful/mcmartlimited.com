@@ -47,12 +47,12 @@ jobs:
           printf '%s\n' "$K" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           ssh-keygen -y -P "" -f ~/.ssh/deploy >/dev/null 2>&1 || ssh-keygen -p -q -P "$PASS" -N "" -f ~/.ssh/deploy
           ssh -i ~/.ssh/deploy -p ${PORT:-22} -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ExitOnForwardFailure=yes -f -N -L 13306:127.0.0.1:3306 $USER_@$HOST
-          php artisan key:generate --show >/dev/null
+          code=0
           export APP_KEY="base64:$(head -c32 /dev/urandom | base64)"
           # the log is public: only the number of orders, never an error text (it can carry customer data)
-          php artisan zabely:catch-up-orders --since="$SINCE" > /tmp/out 2>&1; code=$?
+          php artisan zabely:catch-up-orders --since="$SINCE" > /tmp/out 2>&1 || code=$?
           if grep -q '^no new orders' /tmp/out; then echo "no new orders on the old site"
           elif grep -q '^copied ' /tmp/out; then echo "late order(s): copied"
           else echo "nothing copied"; fi
           grep -q 'not copied' /tmp/out && echo "some orders failed: $(grep -oE 'SQLSTATE\[[A-Z0-9]+\]' /tmp/out | sort -u | tr '\n' ' ')"
-          [ $code = 0 ] || { echo "exit $code $(grep -oE 'SQLSTATE\[[A-Z0-9]+\]( \[[0-9]+\])?' /tmp/out | sort -u | tr '\n' ' ')"; exit 1; }
+          [ $code = 0 ] || { grep -oE "Access denied|Connection refused|server has gone away|Unknown column '[a-z_]+'" /tmp/out | sort -u; echo "exit $code $(grep -oE 'SQLSTATE\[[A-Z0-9]+\]( \[[0-9]+\])?' /tmp/out | sort -u | tr '\n' ' ')"; exit 1; }
