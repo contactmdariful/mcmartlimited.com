@@ -17,5 +17,9 @@ fi
 CNF=$(mktemp); chmod 600 "$CNF"; cat > "$CNF"
 echo "database tables: $(mysql --defaults-extra-file="$CNF" -N -e 'select count(*) from information_schema.tables where table_schema = database()' 2>/dev/null || echo 'cannot read')"
 echo "database server: $(mysql --defaults-extra-file="$CNF" -N -e 'select version()' 2>/dev/null)"
+q() { mysql --defaults-extra-file="$CNF" -N -e "$1" 2>/dev/null; }
+echo "orders placed on this server after the data copy: $(q "select if(count(*)>0,'YES','none') from orders where created_at > '2026-12-29 22:00:00'")"
+echo "shop marked live: $([ -f "$HOME/mcmart-app/shared/.live" ] && echo yes || echo no)"
+echo "scheduler line: $(crontab -l 2>/dev/null | grep -q mcmart-scheduler && echo installed || echo none)"
 rm -f "$CNF"
 echo "node: $(command -v node >/dev/null && node -v || echo none)"; df -h "$HOME" | tail -1 | awk '{print "disk free: "$4}'

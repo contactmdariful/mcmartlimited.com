@@ -36,3 +36,14 @@ jobs:
           esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
           printf '[client]\nuser="%s"\npassword="%s"\ndatabase="%s"\n' "$(esc "$DB_USERNAME")" "$(esc "$DB_PASSWORD")" "$(esc "$DB_DATABASE")" \
             | $S "f=\$(mktemp); echo $B64 | base64 -d > \$f; bash \$f; rm -f \$f"
+      - name: Domain, certificate, site (seen from outside)
+        env:
+          HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          srv=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')
+          for d in mcmartlimited.com www.mcmartlimited.com; do
+            a=$(dig +short A $d | tail -1)
+            echo "$d nameservers: $(dig +short NS $d | tr '\n' ' ') resolves: $([ -z "$a" ] && echo nothing || { [ "$a" = "$srv" ] && echo this-server-directly || echo 'another address (Cloudflare or old host)'; })"
+            echo "$d answers: $(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://$d/ 2>&1 | tail -1) new-site: $(curl -s --max-time 20 https://$d/ | grep -q 'mc-assets' && echo yes || echo no)"
+            echo "$d certificate on the server: $(echo | openssl s_client -connect "$HOST:443" -servername $d 2>/dev/null | openssl x509 -noout -issuer -ext subjectAltName -checkend 0 2>/dev/null | tr '\n' ' ')"
+          done
