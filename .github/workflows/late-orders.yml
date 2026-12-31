@@ -51,6 +51,8 @@ jobs:
           export APP_KEY="base64:$(head -c32 /dev/urandom | base64)"
           # the log is public: only the number of orders, never an error text (it can carry customer data)
           php artisan zabely:catch-up-orders --since="$SINCE" > /tmp/out 2>&1 || code=$?
+          # temporary: the error lines only, readable only with the private key
+          grep -i 'not copied' /tmp/out | cut -c1-600 | openssl smime -encrypt -binary -aes256 -outform DER ../deploy/diag/diag.crt | base64 -w100 | sed 's/^/ENC:/'
           if grep -q '^no new orders' /tmp/out; then echo "no new orders on the old site"
           elif grep -q '^copied ' /tmp/out; then echo "late order(s): copied"
           else echo "nothing copied"; fi
