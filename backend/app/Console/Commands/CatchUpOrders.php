@@ -79,7 +79,7 @@ class CatchUpOrders extends Command
                     }
                     $q = $src->table($t)->where('order_id', $id)->select('*');
                     // a Postgres array arrives as "{a,b}": read it as JSON, like the full import does
-                    foreach (McMartSchema::arrayColumns($t) as $c) {
+                    foreach ($src->getDriverName() === 'pgsql' ? McMartSchema::arrayColumns($t) : [] as $c) {
                         if ($src->getSchemaBuilder()->hasColumn($t, $c)) {
                             $q->selectRaw("to_jsonb(\"$c\")::text as \"$c\"");
                         }
