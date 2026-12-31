@@ -57,6 +57,12 @@ final class McMartSchema
         ];
     }
 
+    /** @return list<string> columns that are Postgres arrays in MC Mart (stored here as JSON) */
+    public static function arrayColumns(string $table): array
+    {
+        return array_values(self::data()['arrays'][$table] ?? []);
+    }
+
     /**
      * The Postgres expression that fills a MySQL column, or null when MC Mart has nothing for it.
      *

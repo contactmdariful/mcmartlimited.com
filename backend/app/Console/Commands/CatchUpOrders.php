@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Import\McMartSchema;
 use App\Support\Import\ValueConverter;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -76,7 +77,14 @@ class CatchUpOrders extends Command
                     if (! $src->getSchemaBuilder()->hasTable($t) || ! Schema::hasTable($t)) {
                         continue;
                     }
-                    foreach ($src->table($t)->where('order_id', $id)->get() as $r) {
+                    $q = $src->table($t)->where('order_id', $id)->select('*');
+                    // a Postgres array arrives as "{a,b}": read it as JSON, like the full import does
+                    foreach (McMartSchema::arrayColumns($t) as $c) {
+                        if ($src->getSchemaBuilder()->hasColumn($t, $c)) {
+                            $q->selectRaw("to_jsonb(\"$c\")::text as \"$c\"");
+                        }
+                    }
+                    foreach ($q->get() as $r) {
                         DB::table($t)->insertOrIgnore($this->row($t, $r, $conv));
                     }
                 }
